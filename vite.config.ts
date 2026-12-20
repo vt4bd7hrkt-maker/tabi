@@ -33,11 +33,25 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest,mp3}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
         // Latin + Latin Extended (for ō, ū in romaji) are needed offline; skip other scripts
         globIgnores: ['**/*-cyrillic*', '**/*-greek*', '**/*-vietnamese*'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        // Aufnahmen: eigener Cache mit Range-Unterstützung (Safari lädt Audio stückweise
+        // und spielt aus dem Service Worker sonst nicht). Befüllt wird er von
+        // src/lib/audioCache.ts, damit alle Sätze offline da sind.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/audio/') && url.pathname.endsWith('.mp3'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'tabi-audio',
+              rangeRequests: true,
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
     }),
   ],

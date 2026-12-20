@@ -74,6 +74,8 @@ process.on('uncaughtException', async (err) => {
   process.exit(1)
 })
 page.on('pageerror', (e) => errors.push(String(e)))
+const audioFetched = []
+page.on('response', (r) => r.url().includes('/audio/') && audioFetched.push(r.status()))
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 
 console.log('Onboarding')
@@ -114,7 +116,10 @@ await page.getByRole('button', { name: /Los geht/ }).click()
 await page.getByRole('button', { name: 'Anhören' }).first().click()
 await page.waitForTimeout(1800)
 const audioMsg = await page.getByText(/keine Aufnahme|unterstützt keine Sprachausgabe|Wiedergabe ist fehlgeschlagen/).count()
-ok(audioMsg === 0, 'Aufnahme spielt ohne Fehlermeldung')
+ok(audioFetched.length > 0 && audioFetched.every((st) => st === 200 || st === 206), `Aufnahme wird geladen (${audioFetched.length} Abrufe)`)
+// Firefox im CI-Container hat kein Audiogerät – dort nur das Laden prüfen
+if (ENGINE === 'firefox') console.log('  ·', `Wiedergabe in Firefox (CI): ${audioMsg ? 'kein Audiogerät, übersprungen' : 'ok'}`)
+else ok(audioMsg === 0, 'Aufnahme spielt ohne Fehlermeldung')
 ok((await page.getByRole('button', { name: /Alle nacheinander|Merken|Überspringen/ }).count()) === 0, 'Lektion ohne überflüssige Knöpfe')
 // Zurück im Kopf: einen Schritt zurück
 await page.getByRole('button', { name: 'Zurück', exact: true }).click()
@@ -296,7 +301,16 @@ await page.evaluate(async () => {
   const reg = await navigator.serviceWorker.ready
   return !!reg.active
 })
-await page.waitForTimeout(1500)
+// warten, bis alle Aufnahmen im Offline-Cache liegen
+const cachedBefore = await page.evaluate(async () => {
+  for (let i = 0; i < 60; i++) {
+    const n = (await (await caches.open('tabi-audio')).keys()).length
+    if (n >= 569) return n
+    await new Promise((r) => setTimeout(r, 500))
+  }
+  return (await (await caches.open('tabi-audio')).keys()).length
+})
+console.log('  ·', `Aufnahmen im Cache vor Offline: ${cachedBefore}`)
 await ctx.setOffline(true)
 await page.reload()
 await page.getByText('Weiterlernen').waitFor({ timeout: 8000 })
@@ -319,7 +333,13 @@ const audioCached = await page.evaluate(async () => {
   for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (r.url.includes('/audio/')) n++
   return n
 })
-ok(audioCached > 500, `Aufnahmen offline verfügbar (${audioCached})`)
+ok(audioCached >= 569, `Alle Aufnahmen offline verfügbar (${audioCached})`)
+await page.goto(BASE + '#/settings')
+await page.getByRole('button', { name: /Ton testen/ }).click()
+await page.waitForTimeout(1500)
+const offlineAudioMsg = await page.getByText(/Wiedergabe ist fehlgeschlagen|keine Aufnahme/).count()
+if (ENGINE === 'firefox') console.log('  ·', 'Offline-Wiedergabe in Firefox (CI) nicht geprüft')
+else ok(offlineAudioMsg === 0, 'Aufnahme spielt offline')
 await ctx.setOffline(false)
 
 console.log('Responsive')
