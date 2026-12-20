@@ -73,7 +73,7 @@ CHROME_PATH=/pfad/zu/chrome npm run test:e2e     # optional SHOTS=/tmp/shots fü
 
 | Offline verfügbar | Geräteabhängig / online |
 |---|---|
-| App, alle Lektionen, Phrasenbuch, Suche, Dialoge, Simulationen, Quiz, Fortschritt, Export/Import, Schriften | Spracherkennung (Chrome: serverbasiert), Spracherkennung (Chrome: serverbasiert), Installation/Updates |
+| App, alle Lektionen, Aufnahmen, Phrasenbuch, Suche, Dialoge, Simulationen, Quiz, Fortschritt, Export/Import, Schriften | Spracherkennung (Chrome: serverbasiert), Installation/Updates |
 
 ## Audio
 
