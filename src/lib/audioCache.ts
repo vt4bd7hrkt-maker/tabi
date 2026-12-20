@@ -11,26 +11,38 @@ export async function warmAudioCache(): Promise<number> {
   const cache = await caches.open(CACHE)
   const base = `${import.meta.env.BASE_URL}audio/`
   const urls = [...new Set(Object.values(AUDIO as Record<string, string>))].map((id) => new URL(`${base}${id}.mp3`, location.href).href)
-  const have = new Set((await cache.keys()).map((r) => r.url))
-  const missing = urls.filter((u) => !have.has(u))
   let done = 0
-  const worker = async () => {
-    while (missing.length) {
-      const url = missing.pop()!
-      try {
-        const res = await fetch(url)
-        if (res.ok && res.status === 200) {
-          await cache.put(url, res)
-          done++
-        }
-      } catch {
-        return // offline geworden – beim nächsten Start weiter
-      }
-    }
+  // bis zu drei Durchgänge, falls einzelne Abrufe scheitern
+  for (let pass = 0; pass < 3; pass++) {
+    const have = new Set((await cache.keys()).map((r) => r.url))
+    const missing = urls.filter((u) => !have.has(u))
+    if (!missing.length) break
+    if (!(await fill(cache, missing))) break
+    done += missing.length
   }
-  await Promise.all(Array.from({ length: 6 }, worker))
   // veraltete Dateien entfernen
   const wanted = new Set(urls)
   for (const r of await cache.keys()) if (!wanted.has(r.url)) await cache.delete(r)
   return done
+}
+
+/** Lädt die Liste mit 6 parallelen Abrufen; false, wenn das Netz weg ist. */
+async function fill(cache: Cache, missing: string[]): Promise<boolean> {
+  let online = true
+  const worker = async () => {
+    while (missing.length) {
+      const url = missing.pop()!
+      try {
+        const res = await fetch(url, { cache: 'no-cache' })
+        if (res.status === 200 && !(await cache.match(url))) await cache.put(url, res)
+      } catch {
+        if (!navigator.onLine) {
+          online = false
+          return
+        }
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker))
+  return online
 }
