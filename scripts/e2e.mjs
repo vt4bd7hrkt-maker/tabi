@@ -61,6 +61,18 @@ if (ENGINE === 'firefox') {
 }
 const ctx = await browser.newContext({ ...device, acceptDownloads: true })
 const page = await ctx.newPage()
+// On any failure: report the URL and visible text, keep a screenshot, exit 1.
+process.on('uncaughtException', async (err) => {
+  console.error(err)
+  try {
+    console.error('URL:', page.url())
+    console.error('Sichtbarer Text:', (await page.locator('body').innerText()).slice(0, 1500))
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/FAILED.png`, fullPage: true })
+  } catch {
+    /* page may be gone */
+  }
+  process.exit(1)
+})
 page.on('pageerror', (e) => errors.push(String(e)))
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 
