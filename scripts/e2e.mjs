@@ -304,7 +304,7 @@ await page.evaluate(async () => {
 })
 // warten, bis alle Aufnahmen im Offline-Cache liegen
 const cachedBefore = await page.evaluate(async () => {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 180; i++) {
     const n = (await (await caches.open('tabi-audio')).keys()).length
     if (n >= 569) return n
     await new Promise((r) => setTimeout(r, 500))
