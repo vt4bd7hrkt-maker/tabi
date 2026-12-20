@@ -59,7 +59,7 @@ CHROME_PATH=/pfad/zu/chrome npm run test:e2e     # optional SHOTS=/tmp/shots fü
 `dist/` ist eine rein statische Seite mit relativen Pfaden und Hash-Routing – sie läuft auf jedem statischen Host, auch in Unterverzeichnissen. **HTTPS ist Pflicht** (Service Worker).
 
 - **Netlify / Cloudflare Pages / Vercel**: Build-Befehl `npm run build`, Ausgabeordner `dist`. Oder `dist/` per Drag & Drop bei Netlify hochladen.
-- **GitHub Pages**: Workflow `.github/workflows/deploy.yml` ist enthalten. In den Repository-Einstellungen unter *Pages* als Quelle „GitHub Actions“ wählen und auf `main` pushen.
+- **GitHub Pages (aktuelle Einrichtung)**: Live unter https://vt4bd7hrkt-maker.github.io/tabi/. Der Workflow `.github/workflows/deploy.yml` prüft jeden Push auf `main` (Typecheck, Lint, Tests), baut die App und schreibt `dist/` in den Branch `gh-pages`. Pages-Einstellung: *Deploy from a branch* → `gh-pages` / `(root)`.
 - Eigener Server: Inhalt von `dist/` ausliefern; `sw.js` sollte mit `Cache-Control: no-cache` ausgeliefert werden, damit Updates ankommen.
 
 ## Auf dem iPhone installieren
