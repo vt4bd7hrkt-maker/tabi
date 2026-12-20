@@ -1,0 +1,53 @@
+name: E2E (Chromium, WebKit/Safari, Firefox)
+
+# Runs the full end-to-end suite (scripts/e2e.mjs) against the production
+# build in three browser engines. WebKit is the engine behind iPhone Safari.
+# Set BASE_URL via "Run workflow" to test the live site instead.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'URL to test (leave empty to test a local production build)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps ${{ matrix.browser }}
+      - name: Build and serve
+        if: ${{ !inputs.base_url }}
+        run: |
+          npm run build
+          npx vite preview --port 4173 --strictPort &
+          npx --yes wait-on@8 http://localhost:4173/
+      - name: Run E2E
+        env:
+          BROWSER: ${{ matrix.browser }}
+          CHROME_PATH: bundled
+          BASE_URL: ${{ inputs.base_url || 'http://localhost:4173/' }}
+          SHOTS: shots
+        run: mkdir -p shots && node scripts/e2e.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.browser }}
+          path: shots
+          if-no-files-found: ignore

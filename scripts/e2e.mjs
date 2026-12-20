@@ -1,12 +1,24 @@
 // End-to-end smoke & QA test against a running preview server.
 // Usage: npm run build && npx vite preview --port 4173 &  then  npm run test:e2e
-// Env: BASE_URL (default http://localhost:4173/), CHROME_PATH, SHOTS (dir for screenshots)
-import { chromium, devices } from 'playwright-core'
+// Env: BASE_URL (default http://localhost:4173/), BROWSER (chromium|webkit|firefox),
+//      CHROME_PATH (local Chrome for chromium), SHOTS (dir for screenshots)
+import { chromium, webkit, firefox, devices } from 'playwright-core'
 import fs from 'node:fs'
 
 const BASE = process.env.BASE_URL || 'http://localhost:4173/'
 const SHOTS = process.env.SHOTS || ''
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome' })
+const ENGINE = process.env.BROWSER || 'chromium'
+const browser =
+  ENGINE === 'webkit'
+    ? await webkit.launch()
+    : ENGINE === 'firefox'
+      ? await firefox.launch()
+      : await chromium.launch(
+          process.env.CHROME_PATH === 'bundled'
+            ? {}
+            : { executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome' },
+        )
+console.log(`Engine: ${ENGINE}`)
 let failures = 0
 const errors = []
 const ok = (cond, msg) => {
@@ -40,7 +52,14 @@ async function answerQuiz(page, pick = 0) {
   return n
 }
 
-const ctx = await browser.newContext({ ...devices['iPhone 13'], acceptDownloads: true })
+// Firefox has no mobile emulation (isMobile/hasTouch); use the iPhone viewport only.
+const device = { ...devices['iPhone 13'] }
+if (ENGINE === 'firefox') {
+  delete device.isMobile
+  delete device.hasTouch
+  delete device.defaultBrowserType
+}
+const ctx = await browser.newContext({ ...device, acceptDownloads: true })
 const page = await ctx.newPage()
 page.on('pageerror', (e) => errors.push(String(e)))
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
