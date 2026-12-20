@@ -3,13 +3,12 @@ import { useStore } from '../lib/store'
 import { useAudio, useStudyTimer } from '../lib/hooks'
 import { dueQueue, isWeak } from '../lib/srs'
 import { href, navigate } from '../lib/router'
-import { kanaQuestion, listeningSet, shuffle } from '../lib/exercises'
+import { listeningSet, shuffle } from '../lib/exercises'
 import { listenJapanese, recognitionSupported, similarity, stopRecognition, type RecognitionOutcome } from '../lib/recognition'
 import { PHRASES, getPhrase, CATEGORY_LABELS } from '../data/phrases'
 import { SCENARIOS, SCENARIO_MAP } from '../data/scenarios'
-import { HIRAGANA, KATAKANA } from '../data/kana'
-import { Button, Eyebrow, Icon, Notice, SectionTitle } from '../components/ui'
-import { AudioMessage, JaText, Romaji } from '../components/phrase'
+import { Button, Eyebrow, Icon, Notice, PageTitle, Window } from '../components/ui'
+import { AudioMessage, Say } from '../components/phrase'
 import { Quiz, QuizSummary, RecallSession, type QuizResult } from '../components/exercise'
 import { ScenarioPlayer } from '../components/scenario'
 import type { Grade } from '../lib/srs'
@@ -17,7 +16,7 @@ import type { Category } from '../data/types'
 
 function BackLink({ to = '/practice', label = 'Üben' }: { to?: string; label?: string }) {
   return (
-    <a href={href(to)} className="text-sm text-ink-2 inline-flex items-center gap-1 min-h-11 mb-1">
+    <a href={href(to)} className="text-sm font-medium inline-flex items-center gap-1 min-h-11 mb-1">
       <Icon name="back" size={16} /> {label}
     </a>
   )
@@ -35,8 +34,6 @@ export function PracticeScreen({ mode, param }: { mode?: string; param?: string 
       return <SpeakingMode />
     case 'scenario':
       return param && SCENARIO_MAP[param] ? <ScenarioMode id={param} /> : <ScenarioList />
-    case 'kana':
-      return <KanaMode script={param} />
     default:
       return <PracticeHub />
   }
@@ -48,37 +45,32 @@ function PracticeHub() {
   const learned = Object.keys(state.cards).length
   const weak = Object.values(state.cards).filter(isWeak).length
   const tiles = [
-    { to: '/practice/review', jp: '復習', title: 'Wiederholen', text: due ? `${due} Phrasen fällig` : 'Gerade nichts fällig', disabled: !due },
-    { to: '/practice/recall', jp: '想起', title: 'Aktives Erinnern', text: 'Deutsch sehen, Japanisch abrufen' },
-    { to: '/practice/listening', jp: '聞く', title: 'Hörtraining', text: 'Bedeutung und passende Antwort' },
-    { to: '/practice/speaking', jp: '話す', title: 'Sprechen', text: 'Mit Mikrofon oder Selbstbewertung' },
-    { to: '/practice/scenario', jp: '会話', title: 'Simulationen', text: `${SCENARIOS.length} realistische Gespräche` },
-    { to: '/practice/kana', jp: 'かな', title: 'Schrift', text: 'Hiragana und Katakana üben' },
+    { to: '/practice/review', icon: 'refresh', title: 'Wiederholen', text: due ? `${due} fällig` : 'nichts fällig', tone: 'bg-butter', disabled: !due },
+    { to: '/practice/scenario', icon: 'chat', title: 'Gespräche', text: `${SCENARIOS.length} Situationen`, tone: 'bg-sky' },
+    { to: '/practice/recall', icon: 'cards', title: 'Abfragen', text: 'Deutsch → Japanisch', tone: 'bg-card' },
+    { to: '/practice/listening', icon: 'headphones', title: 'Hören', text: 'Verstehen & antworten', tone: 'bg-moss' },
+    { to: '/practice/speaking', icon: 'mic', title: 'Sprechen', text: 'Laut sagen', tone: 'bg-terra-soft' },
   ]
   return (
     <div>
-      <Eyebrow>Aktiv anwenden</Eyebrow>
-      <h1 className="serif text-[2.4rem] leading-tight mt-1">Üben</h1>
-      <p className="text-ink-2 mt-2">
-        {learned} Phrasen in Ihrer Wiederholung · {weak} davon noch unsicher.
-      </p>
-      <div className="mt-6 grid grid-cols-2 gap-px bg-rule border border-rule">
-        {tiles.map((t) => (
-          <a key={t.to} href={href(t.to)} aria-disabled={t.disabled} className={`bg-card p-4 min-h-32 flex flex-col hover:bg-paper-2/60 ${t.disabled ? 'opacity-60' : ''}`}>
-            <span lang="ja" className="jp text-2xl text-forest">
-              {t.jp}
-            </span>
-            <span className="serif text-lg mt-auto leading-tight">{t.title}</span>
-            <span className="text-xs text-ink-2 mt-1">{t.text}</span>
+      <PageTitle title="Üben" sub={`${learned} Sätze gelernt · ${weak} unsicher`} />
+      <div className="grid grid-cols-2 gap-3">
+        {tiles.map((t, i) => (
+          <a
+            key={t.to}
+            href={href(t.to)}
+            aria-disabled={t.disabled}
+            className={`press win !rounded-[14px] p-4 min-h-32 flex flex-col ${t.tone} ${i === 0 ? 'col-span-2 min-h-24' : ''} ${t.disabled ? 'opacity-70' : ''}`}
+          >
+            <Icon name={t.icon} size={26} />
+            <span className="display font-bold text-[1.2rem] mt-auto leading-tight">{t.title}</span>
+            <span className="text-sm text-ink-2">{t.text}</span>
           </a>
         ))}
       </div>
-      <section className="mt-8">
-        <SectionTitle title="So funktioniert die Wiederholung" kicker="Transparent statt magisch" />
-        <p className="text-sm text-ink-2 leading-relaxed">
-          Jede Phrase liegt in einer von sieben Boxen. „Wusste ich“ schiebt sie eine Box weiter – sie kommt dann nach 1, 2, 4, 7, 14 und schließlich 30 Tagen wieder. „Unsicher“ holt sie morgen zurück. „Nicht gewusst“ setzt sie auf Box 0 – sie kommt heute noch einmal. Das ist eine einfache, nachvollziehbare Regel, kein wissenschaftlich validiertes Verfahren.
-        </p>
-      </section>
+      <p className="mono text-xs text-ink-2 mt-5 leading-relaxed">
+        Wiederholung: „Wusste ich“ → Satz kommt nach 1, 2, 4, 7, 14, 30 Tagen wieder. „Unsicher“ → morgen. „Nicht gewusst“ → heute nochmal.
+      </p>
     </div>
   )
 }
@@ -86,7 +78,7 @@ function PracticeHub() {
 function SessionDone({ stats, onAgain }: { stats: Record<Grade, number>; onAgain?: () => void }) {
   return (
     <div className="fade-in">
-      <div className="serif text-3xl">Fertig für jetzt.</div>
+      <div className="display font-bold text-3xl">Fertig für jetzt.</div>
       <p className="text-ink-2 mt-2">
         {stats.knew} gewusst · {stats.unsure} unsicher · {stats.didnt} nicht gewusst
       </p>
@@ -96,7 +88,7 @@ function SessionDone({ stats, onAgain }: { stats: Record<Grade, number>; onAgain
             Weitere Runde
           </Button>
         )}
-        <Button variant="ghost" onClick={() => navigate('/practice')}>
+        <Button variant="secondary" onClick={() => navigate('/practice')}>
           Zurück zu Üben
         </Button>
       </div>
@@ -113,13 +105,13 @@ function ReviewMode() {
   return (
     <div>
       <BackLink />
-      <h1 className="serif text-[2rem] leading-tight mb-4">Wiederholen</h1>
+      <PageTitle title="Wiederholen" />
       {stats ? (
         <SessionDone stats={stats} onAgain={dueQueue(state.cards).length ? () => { setStats(null); setRound((r) => r + 1) } : undefined} />
       ) : ids.length ? (
         <RecallSession key={round} ids={ids} onDone={setStats} />
       ) : (
-        <Notice>Gerade ist nichts fällig. Schließen Sie eine Lektion ab oder üben Sie frei mit „Aktives Erinnern“.</Notice>
+        <Notice>Gerade ist nichts fällig.</Notice>
       )}
     </div>
   )
@@ -151,21 +143,19 @@ function RecallMode({ set }: { set?: string }) {
     return (
       <div>
         <BackLink />
-        <h1 className="serif text-[2rem] leading-tight">Aktives Erinnern</h1>
-        <p className="text-ink-2 mt-2 mb-6">Sie sehen eine deutsche Situation, überlegen den japanischen Satz und decken dann auf. Ihre Bewertung steuert die Wiederholung.</p>
-        <Eyebrow className="mb-2">Aus Ihrem Fortschritt</Eyebrow>
-        <div className="grid gap-2 mb-6">
+        <PageTitle title="Abfragen" sub="Deutsch sehen, Japanisch sagen, aufdecken" />
+        <div className="grid gap-2.5 mb-6">
           {RECALL_SETS.map((s) => (
-            <a key={s.id} href={href(`/practice/recall/${s.id}`)} className="flex items-center justify-between border border-rule bg-card px-4 min-h-14 hover:border-ink/60">
+            <a key={s.id} href={href(`/practice/recall/${s.id}`)} className="press flex items-center justify-between win !rounded-[12px] px-4 min-h-14 font-semibold">
               <span>{s.label}</span>
               <Icon name="next" size={16} />
             </a>
           ))}
         </div>
-        <Eyebrow className="mb-2">Nach Situation (auch Neues)</Eyebrow>
+        <Eyebrow className="mb-2">Nach Situation</Eyebrow>
         <div className="flex flex-wrap gap-2">
           {cats.map((c) => (
-            <a key={c} href={href(`/practice/recall/${c}`)} className="border border-rule bg-card px-3 min-h-11 inline-flex items-center text-sm hover:border-ink/60">
+            <a key={c} href={href(`/practice/recall/${c}`)} className="border-2 border-ink rounded-full bg-card px-3.5 min-h-11 inline-flex items-center text-sm font-medium hover:bg-butter-soft">
               {CATEGORY_LABELS[c]}
             </a>
           ))}
@@ -177,22 +167,22 @@ function RecallMode({ set }: { set?: string }) {
   return (
     <div>
       <BackLink to="/practice/recall" label="Auswahl" />
-      <h1 className="serif text-[2rem] leading-tight mb-4">Aktives Erinnern</h1>
+      <PageTitle title="Abfragen" />
       {stats ? (
         <SessionDone stats={stats} onAgain={() => { setStats(null); setRound((r) => r + 1) }} />
       ) : ids.length ? (
         <RecallSession key={round} ids={ids} onDone={setStats} />
       ) : (
-        <Notice>Diese Auswahl ist noch leer. Schließen Sie Lektionen ab oder merken Sie sich Phrasen im Phrasenbuch.</Notice>
+        <Notice>Hier ist noch nichts drin.</Notice>
       )}
     </div>
   )
 }
 
 const LEVELS = [
-  { level: 1 as const, title: 'Stufe 1 · Bedeutung', text: 'Hören und die deutsche Bedeutung wählen.' },
-  { level: 2 as const, title: 'Stufe 2 · Passende Antwort', text: 'Hören und die richtige Reaktion wählen.' },
-  { level: 3 as const, title: 'Stufe 3 · Personal verstehen', text: 'Schnelle, höfliche Service-Sprache (Keigo).' },
+  { level: 1 as const, title: 'Stufe 1 · Bedeutung', text: 'Was heißt das?' },
+  { level: 2 as const, title: 'Stufe 2 · Antworten', text: 'Was sage ich darauf?' },
+  { level: 3 as const, title: 'Stufe 3 · Personal', text: 'Schnelle, sehr höfliche Service-Sprache' },
 ]
 
 function ListeningMode({ level }: { level?: string }) {
@@ -207,12 +197,11 @@ function ListeningMode({ level }: { level?: string }) {
     return (
       <div>
         <BackLink />
-        <h1 className="serif text-[2rem] leading-tight">Hörtraining</h1>
-        <p className="text-ink-2 mt-2 mb-6">Geübt wird mit Ihren gelernten Phrasen (ab vier), sonst mit dem ganzen Phrasenbuch. Audio: synthetische japanische Stimme.</p>
-        <div className="grid gap-2">
+        <PageTitle title="Hören" />
+        <div className="grid gap-2.5">
           {LEVELS.map((l) => (
-            <a key={l.level} href={href(`/practice/listening/${l.level}`)} className="block border border-rule bg-card px-4 py-3 hover:border-ink/60">
-              <span className="serif text-lg block">{l.title}</span>
+            <a key={l.level} href={href(`/practice/listening/${l.level}`)} className="press block win !rounded-[12px] px-4 py-3">
+              <span className="display font-bold text-lg block">{l.title}</span>
               <span className="text-sm text-ink-2">{l.text}</span>
             </a>
           ))}
@@ -223,7 +212,7 @@ function ListeningMode({ level }: { level?: string }) {
   return (
     <div>
       <BackLink to="/practice/listening" label="Stufen" />
-      <h1 className="serif text-[2rem] leading-tight mb-4">{LEVELS[lv - 1].title}</h1>
+      <PageTitle title={LEVELS[lv - 1].title} />
       {results ? (
         <QuizSummary results={results} label="Neue Runde" onContinue={() => { setResults(null); setRound((r) => r + 1) }} />
       ) : (
@@ -280,16 +269,10 @@ function SpeakingMode() {
   return (
     <div>
       <BackLink />
-      <h1 className="serif text-[2rem] leading-tight">Sprechen</h1>
-      <Notice>
-        Die Spracherkennung des Browsers ist nur ein grober Hinweis. Sie bewertet keine Aussprache und versteht Japanisch oft nicht richtig – sie entscheidet hier nie über richtig oder falsch. Das tun Sie selbst.
-      </Notice>
-      <div className="text-xs text-stone mt-2">
-        {i + 1} / {pool.length}
-      </div>
-      <div className="bg-card border border-rule px-5 py-5 mt-3">
+      <PageTitle title="Sprechen" sub="Laut sagen, dann selbst vergleichen" />
+      <Window title={`${i + 1} / ${pool.length}`} bodyClass="p-5">
         <Eyebrow className="mb-2">Sagen Sie auf Japanisch:</Eyebrow>
-        <div className="serif text-[1.4rem] leading-snug">{p.de}</div>
+        <div className="display font-bold text-[1.4rem] leading-snug">{p.de}</div>
         <div className="text-sm text-ink-2 mt-1">{p.situation}</div>
         <div className="mt-5 grid gap-2">
           {supported && (
@@ -298,17 +281,16 @@ function SpeakingMode() {
             </Button>
           )}
           {!revealed && (
-            <Button variant={supported ? 'ghost' : 'primary'} onClick={() => setRevealed(true)}>
-              {supported ? 'Ohne Mikrofon: laut sagen, dann aufdecken' : 'Laut sagen, dann aufdecken'}
+            <Button variant={supported ? 'secondary' : 'primary'} onClick={() => setRevealed(true)}>
+              {supported ? 'Ohne Mikrofon aufdecken' : 'Laut sagen, dann aufdecken'}
             </Button>
           )}
         </div>
-        {!supported && <div className="text-xs text-stone mt-2">{RECOG_MSG.unsupported}</div>}
         {outcome && (
           <div className="mt-4 text-sm">
             {outcome.ok ? (
               <div>
-                <Eyebrow className="mb-1">Erkannt (ungefähr)</Eyebrow>
+                <Eyebrow className="mb-1">Erkannt (nur grober Hinweis)</Eyebrow>
                 <div lang="ja" className="jp text-lg">{outcome.transcripts[0]}</div>
                 <div className="text-ink-2 mt-1">
                   {best >= 0.75 ? 'Sieht sehr ähnlich aus.' : best >= 0.4 ? 'Teilweise ähnlich – vergleichen Sie selbst.' : 'Wenig Übereinstimmung erkannt – das kann an der Erkennung liegen.'}
@@ -320,27 +302,26 @@ function SpeakingMode() {
           </div>
         )}
         {revealed && (
-          <div className="mt-5 pt-4 border-t border-rule fade-in">
-            <JaText text={p.ja} />
-            <Romaji text={p.romaji} className="mt-1" />
+          <div className="mt-5 pt-4 border-t-2 border-ink/15 fade-in">
+            <Say line={p} />
             <div className="flex gap-2 mt-3">
-              <Button size="sm" variant="ghost" onClick={() => audio.play(p, p.id)}>
+              <Button size="sm" variant="primary" onClick={() => audio.play(p, p.id)}>
                 <Icon name="play" size={14} /> Anhören
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => audio.play(p, `${p.id}-s`, true)}>
+              <Button size="sm" variant="secondary" onClick={() => audio.play(p, `${p.id}-s`, true)}>
                 <Icon name="slow" size={14} /> Langsam
               </Button>
             </div>
             <AudioMessage message={audio.message} onClose={audio.clearMessage} />
-            <Eyebrow className="mt-5 mb-2">Ihre Selbsteinschätzung</Eyebrow>
+            <Eyebrow className="mt-5 mb-2">Wie lief’s?</Eyebrow>
             <div className="grid grid-cols-3 gap-2">
               <Button variant="primary" onClick={() => rate('knew')}>Konnte ich</Button>
               <Button variant="secondary" onClick={() => rate('unsure')}>Unsicher</Button>
-              <Button variant="ghost" className="!border-terra/60 !text-terra" onClick={() => rate('didnt')}>Nicht gekonnt</Button>
+              <Button variant="secondary" className="!bg-terra-soft" onClick={() => rate('didnt')}>Nicht gekonnt</Button>
             </div>
           </div>
         )}
-      </div>
+      </Window>
     </div>
   )
 }
@@ -350,25 +331,25 @@ function ScenarioList() {
   return (
     <div>
       <BackLink />
-      <h1 className="serif text-[2rem] leading-tight">Simulationen</h1>
-      <p className="text-ink-2 mt-2 mb-6">Verzweigte Gespräche mit realistischen Rückfragen. Sie hören das Gegenüber und wählen Ihre Antwort.</p>
-      <ol className="border-t border-rule">
+      <PageTitle title="Gespräche" sub="Zuhören, Antwort wählen" />
+      <Window title="situationen" bodyClass="">
+      <ol>
         {SCENARIOS.map((s, i) => {
           const run = state.scenarios[s.id]
           return (
             <li key={s.id}>
-              <a href={href(`/practice/scenario/${s.id}`)} className="flex items-center gap-4 py-3.5 border-b border-rule hover:bg-paper-2/50 px-1">
-                <span className="serif text-xl w-7 text-right text-stone tabular-nums">{i + 1}</span>
+              <a href={href(`/practice/scenario/${s.id}`)} className={`flex items-center gap-3 py-3 px-4 hover:bg-butter-soft ${i ? 'border-t-2 border-ink/10' : ''}`}>
                 <span className="flex-1 min-w-0">
-                  <span className="serif text-[1.1rem] block leading-snug">{s.title}</span>
-                  <span className="text-xs text-ink-2">{CATEGORY_LABELS[s.cat]}</span>
+                  <span className="display font-bold text-[1.08rem] block leading-snug">{s.title}</span>
+                  <span className="text-sm text-ink-2">{CATEGORY_LABELS[s.cat]}</span>
                 </span>
-                <span className="text-xs text-stone shrink-0">{run ? `${run.lastScore} %` : 'neu'}</span>
+                <span className={`mono text-xs shrink-0 border-2 border-ink rounded-full px-2 py-0.5 ${run ? 'bg-moss' : 'bg-card'}`}>{run ? `${run.lastScore} %` : 'neu'}</span>
               </a>
             </li>
           )
         })}
       </ol>
+      </Window>
     </div>
   )
 }
@@ -378,61 +359,10 @@ function ScenarioMode({ id }: { id: string }) {
   const s = SCENARIO_MAP[id]
   return (
     <div>
-      <BackLink to="/practice/scenario" label="Alle Simulationen" />
-      <Eyebrow>{CATEGORY_LABELS[s.cat]} · Simulation</Eyebrow>
-      <h1 className="serif text-[2rem] leading-tight mb-4">{s.title}</h1>
+      <BackLink to="/practice/scenario" label="Alle Gespräche" />
+      <Eyebrow>{CATEGORY_LABELS[s.cat]}</Eyebrow>
+      <h1 className="display font-bold text-[2rem] leading-[1.05] mb-4">{s.title}</h1>
       <ScenarioPlayer key={id} scenario={s} onExit={() => navigate('/practice/scenario')} />
-    </div>
-  )
-}
-
-function KanaMode({ script }: { script?: string }) {
-  useStudyTimer(!!script)
-  const { update } = useStore()
-  const [round, setRound] = useState(0)
-  const [results, setResults] = useState<QuizResult[] | null>(null)
-  const set = script === 'katakana' ? KATAKANA : HIRAGANA
-  const qs = useMemo(() => {
-    const chars = set.map((k) => k.kana)
-    return shuffle(chars).slice(0, 10).map((c) => kanaQuestion(c, chars))
-  }, [script, round]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (script !== 'hiragana' && script !== 'katakana') {
-    return (
-      <div>
-        <BackLink />
-        <h1 className="serif text-[2rem] leading-tight">Schrift üben</h1>
-        <p className="text-ink-2 mt-2 mb-6">Zehn zufällige Zeichen pro Runde. Die vollständigen Tabellen finden Sie unter Lernen → Hiragana & Katakana.</p>
-        <div className="grid grid-cols-2 gap-2">
-          <a href={href('/practice/kana/hiragana')} className="border border-rule bg-card p-4 hover:border-ink/60">
-            <span lang="ja" className="jp text-3xl block">あ</span>
-            <span className="serif text-lg">Hiragana</span>
-          </a>
-          <a href={href('/practice/kana/katakana')} className="border border-rule bg-card p-4 hover:border-ink/60">
-            <span lang="ja" className="jp text-3xl block">ア</span>
-            <span className="serif text-lg">Katakana</span>
-          </a>
-        </div>
-      </div>
-    )
-  }
-  const save = (r: QuizResult[]) => {
-    setResults(r)
-    update((s) => {
-      const k = { ...s.kana }
-      for (const x of r) {
-        const ch = x.question.display!
-        const prev = k[ch] ?? { c: 0, w: 0 }
-        k[ch] = x.correct ? { ...prev, c: prev.c + 1 } : { ...prev, w: prev.w + 1 }
-      }
-      return { ...s, kana: k }
-    })
-  }
-  return (
-    <div>
-      <BackLink to="/practice/kana" label="Schrift" />
-      <h1 className="serif text-[2rem] leading-tight mb-4">{script === 'katakana' ? 'Katakana' : 'Hiragana'}</h1>
-      {results ? <QuizSummary results={results} label="Neue Runde" onContinue={() => { setResults(null); setRound((r) => r + 1) }} /> : <Quiz key={round} questions={qs} onDone={save} />}
     </div>
   )
 }

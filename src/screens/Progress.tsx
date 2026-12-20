@@ -4,7 +4,7 @@ import { courseDay, isoDate } from '../lib/state'
 import { dueQueue, isMastered, isWeak, INTERVALS } from '../lib/srs'
 import { href } from '../lib/router'
 import { CATEGORY_LABELS, getPhrase, PHRASE_MAP } from '../data/phrases'
-import { Eyebrow, ProgressBar, SectionTitle } from '../components/ui'
+import { PageTitle, ProgressBar, Window } from '../components/ui'
 import type { Category } from '../data/types'
 
 function fmtMinutes(sec: number) {
@@ -58,93 +58,87 @@ export function ProgressScreen() {
 
   return (
     <div>
-      <Eyebrow>Ehrliche Zahlen, keine Punkte</Eyebrow>
-      <h1 className="serif text-[2.4rem] leading-tight mt-1">Fortschritt</h1>
+      <PageTitle title="Stand" />
 
-      <section className="mt-6 grid grid-cols-2 gap-px bg-rule border border-rule">
-        <Stat label="Kurstag" value={`${Math.min(cal, 42)}`} sub="von 42" />
-        <Stat label="Lektionen" value={`${completed}`} sub="von 42 abgeschlossen" />
-        <Stat label="Phrasen gelernt" value={`${ids.length}`} sub={`${practiced} schon wiederholt`} />
-        <Stat label="Gefestigt" value={`${mastered}`} sub="Box 4 oder höher" />
-        <Stat label="Fällig" value={`${due}`} sub="zur Wiederholung" />
-        <Stat label="Lernzeit" value={fmtMinutes(totalTime)} sub="aktive Zeit gesamt" />
+      <section className="grid grid-cols-2 gap-3">
+        <Stat label="Kurstag" value={`${Math.min(cal, 42)}`} sub="von 42" tone="bg-butter" />
+        <Stat label="Lektionen" value={`${completed}`} sub="von 42 erledigt" tone="bg-sky" />
+        <Stat label="Sätze gelernt" value={`${ids.length}`} sub={`${practiced} wiederholt`} tone="bg-card" />
+        <Stat label="Sitzen" value={`${mastered}`} sub="Box 4 oder höher" tone="bg-moss" />
+        <Stat label="Fällig" value={`${due}`} sub="zum Wiederholen" tone="bg-card" />
+        <Stat label="Lernzeit" value={fmtMinutes(totalTime)} sub="gesamt" tone="bg-terra-soft" />
       </section>
 
-      <section className="mt-8">
-        <SectionTitle title="Kursfortschritt" kicker="Abgeschlossene Lektionen" />
+      <Window title="lektionen" className="mt-5">
         <ProgressBar value={completed / 42} />
         <div className="grid grid-cols-7 gap-1 mt-4" aria-label="Lektionen">
           {Array.from({ length: 42 }, (_, i) => i + 1).map((d) => (
             <a
               key={d}
               href={href(`/lesson/${d}`)}
-              className={`aspect-square flex items-center justify-center text-xs tabular-nums border ${state.completed[d] ? 'bg-forest text-paper border-forest' : d === Math.min(cal, 42) ? 'border-terra text-terra' : 'border-rule text-stone'}`}
+              className={`aspect-square flex items-center justify-center text-xs tabular-nums border-2 rounded-[8px] font-semibold ${state.completed[d] ? 'bg-forest text-white border-ink' : d === Math.min(cal, 42) ? 'border-ink bg-butter' : 'border-ink/25 text-ink-2'}`}
               aria-label={`Tag ${d}${state.completed[d] ? ', abgeschlossen' : ''}`}
             >
               {d}
             </a>
           ))}
         </div>
-      </section>
+      </Window>
 
-      <section className="mt-8">
-        <SectionTitle title="Lernzeit" kicker="Letzte sieben Tage" />
+      <Window title="lernzeit · 7 tage" className="mt-5">
         <div className="flex items-end gap-2 h-28">
           {last7.map((d, i) => (
             <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-              <div className="w-full bg-forest/85" style={{ height: `${(d.sec / maxSec) * 100}%`, minHeight: d.sec ? 2 : 0 }} title={fmtMinutes(d.sec)} />
+              <div className="w-full bg-butter border-2 border-ink rounded-t-[6px]" style={{ height: `${(d.sec / maxSec) * 100}%`, minHeight: d.sec ? 2 : 0 }} title={fmtMinutes(d.sec)} />
               <div className="text-[0.65rem] text-stone">{d.label}</div>
             </div>
           ))}
         </div>
-        <div className="text-xs text-stone mt-2">Gezählt wird nur Zeit in Lektionen und Übungen, während die App sichtbar ist. Tagesziel: {state.settings.dailyMinutes} Minuten.</div>
-      </section>
+        <div className="mono text-xs text-ink-2 mt-2">Tagesziel: {state.settings.dailyMinutes} Minuten</div>
+      </Window>
 
-      <section className="mt-8">
-        <SectionTitle title="Wiederholungs-Boxen" kicker="Verteilung" />
+      <Window title="wiederholungs-boxen" className="mt-5">
         <div className="grid grid-cols-7 gap-1 text-center">
           {boxes.map((n, b) => (
-            <div key={b} className="border border-rule bg-card py-2">
-              <div className="serif text-xl tabular-nums">{n}</div>
-              <div className="text-[0.6rem] text-stone">{INTERVALS[b] === 0 ? 'heute' : `${INTERVALS[b]} T.`}</div>
+            <div key={b} className="border-2 border-ink rounded-[8px] bg-paper py-2">
+              <div className="display font-bold text-xl tabular-nums">{n}</div>
+              <div className="mono text-[0.62rem] text-ink-2">{INTERVALS[b] === 0 ? 'heute' : `${INTERVALS[b]} T.`}</div>
             </div>
           ))}
         </div>
-      </section>
+      </Window>
 
-      <section className="mt-8">
-        <SectionTitle title="Schwächere Bereiche" kicker="Nach Fehlerquote" />
+      <Window title="schwächere bereiche" className="mt-5">
         {catStats.length === 0 ? (
-          <p className="text-sm text-ink-2">Noch zu wenige Wiederholungen für eine Aussage.</p>
+          <p className="text-sm text-ink-2">Noch zu wenig geübt.</p>
         ) : (
-          <ul className="divide-y divide-rule border-y border-rule">
+          <ul className="divide-y-2 divide-ink/10">
             {catStats.slice(0, 5).map((c) => (
               <li key={c.cat} className="py-2.5 flex items-center gap-3">
                 <span className="flex-1">{CATEGORY_LABELS[c.cat]}</span>
                 <span className="w-24">
-                  <ProgressBar value={1 - c.rate} />
+                  <ProgressBar value={1 - c.rate} tone="coral" />
                 </span>
-                <a href={href(`/practice/recall/${c.cat}`)} className="text-xs underline text-ink-2">
+                <a href={href(`/practice/recall/${c.cat}`)} className="text-sm underline font-medium min-h-10 inline-flex items-center">
                   üben
                 </a>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </Window>
 
-      <section className="mt-8">
-        <SectionTitle title="Unsichere Phrasen" kicker={`${weakIds.length} Phrasen`} right={weakIds.length ? <a href={href('/practice/recall/weak')} className="text-sm underline">üben</a> : undefined} />
+      <Window title={`unsichere sätze · ${weakIds.length}`} className="mt-5" right={weakIds.length ? <a href={href('/practice/recall/weak')} className="underline">üben</a> : undefined}>
         {weakIds.length === 0 ? (
-          <p className="text-sm text-ink-2">Keine – oder noch nicht genug geübt.</p>
+          <p className="text-sm text-ink-2">Keine.</p>
         ) : (
-          <ul className="divide-y divide-rule border-y border-rule">
+          <ul className="divide-y-2 divide-ink/10">
             {weakIds.slice(0, 12).map((id) => {
               const p = getPhrase(id)
               return (
                 <li key={id}>
                   <a href={href(`/phrases/${id}`)} className="block py-2.5">
-                    <span lang="ja" className="jp text-lg block">{p.ja}</span>
+                    <span className="display font-bold block">{p.romaji}</span>
                     <span className="text-sm text-ink-2">{p.de}</span>
                   </a>
                 </li>
@@ -152,17 +146,16 @@ export function ProgressScreen() {
             })}
           </ul>
         )}
-      </section>
+      </Window>
 
       {state.final && (
-        <section className="mt-8">
-          <SectionTitle title="Abschlusstest" kicker={state.final.date} />
-          <div className="serif text-3xl">
+        <Window title={`abschlusstest · ${state.final.date}`} className="mt-5" tone="butter">
+          <div className="display font-bold text-3xl">
             {state.final.score} / {state.final.total}
           </div>
           <ul className="mt-3 text-sm grid grid-cols-2 gap-x-4">
             {(Object.entries(state.final.byCat) as [Category, { correct: number; total: number }][]).map(([c, v]) => (
-              <li key={c} className="flex justify-between border-b border-rule py-1">
+              <li key={c} className="flex justify-between border-b-2 border-ink/10 py-1">
                 <span>{CATEGORY_LABELS[c]}</span>
                 <span className="tabular-nums">
                   {v.correct}/{v.total}
@@ -170,17 +163,17 @@ export function ProgressScreen() {
               </li>
             ))}
           </ul>
-        </section>
+        </Window>
       )}
     </div>
   )
 }
 
-function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
+function Stat({ label, value, sub, tone }: { label: string; value: string; sub: string; tone: string }) {
   return (
-    <div className="bg-card p-4">
-      <div className="eyebrow">{label}</div>
-      <div className="serif text-[2rem] leading-tight tabular-nums mt-1">{value}</div>
+    <div className={`win !rounded-[14px] p-4 ${tone}`}>
+      <div className="eyebrow !text-ink-2">{label}</div>
+      <div className="display font-bold text-[2rem] leading-tight tabular-nums mt-1">{value}</div>
       <div className="text-xs text-ink-2">{sub}</div>
     </div>
   )

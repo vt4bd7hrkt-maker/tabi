@@ -14,34 +14,30 @@ import { GuideScreen } from './screens/Guides'
 import { Onboarding } from './screens/Onboarding'
 
 const TABS = [
-  { path: '/today', label: 'Heute', jp: '今日' },
-  { path: '/learn', label: 'Lernen', jp: '学ぶ' },
-  { path: '/practice', label: 'Üben', jp: '練習' },
-  { path: '/phrases', label: 'Phrasen', jp: '言葉' },
-  { path: '/progress', label: 'Fortschritt', jp: '記録' },
+  { path: '/today', label: 'Heute', icon: 'sun' },
+  { path: '/learn', label: 'Lernen', icon: 'book' },
+  { path: '/practice', label: 'Üben', icon: 'target' },
+  { path: '/phrases', label: 'Sätze', icon: 'bubble' },
+  { path: '/progress', label: 'Stand', icon: 'chart' },
 ]
 
 function Header() {
   const online = useOnline()
   return (
-    <header className="safe-top sticky top-0 z-30 bg-paper/92 backdrop-blur border-b border-rule">
-      <div className="mx-auto max-w-3xl px-5 h-14 flex items-center justify-between">
-        <a href={href('/today')} className="flex items-baseline gap-2" aria-label="TABi – Startseite">
-          <span className="serif text-[1.55rem] tracking-tight leading-none">
-            TAB<span className="italic text-terra">i</span>
-          </span>
-          <span lang="ja" className="jp text-sm text-stone">
-            旅
-          </span>
-          <span className="hidden sm:inline text-[0.7rem] text-stone tracking-[0.12em] uppercase ml-2">Japanese for the Road</span>
+    <header className="safe-top sticky top-0 z-30 bg-card border-b-2 border-ink">
+      <div className="mx-auto max-w-3xl px-4 h-12 flex items-center justify-between gap-3">
+        <a href={href('/today')} className="flex items-center gap-2 min-h-11" aria-label="TABi – Startseite">
+          <Logo />
+          <span className="display font-bold text-[1.2rem] tracking-tight leading-none">TABi</span>
+          <span className="hidden sm:inline mono text-xs text-ink-2">Japanese for the Road</span>
         </a>
         <div className="flex items-center gap-1">
           {!online && (
-            <span className="inline-flex items-center gap-1 text-[0.7rem] text-ink-2 border border-rule px-2 py-1 rounded-[2px]" title="Offline – Lerninhalte funktionieren weiter">
-              <Icon name="offline" size={14} /> Offline
+            <span className="inline-flex items-center gap-1 mono text-[0.7rem] border-2 border-ink rounded-full px-2 py-0.5 bg-butter" title="Offline – Lerninhalte funktionieren weiter">
+              <Icon name="offline" size={13} /> Offline
             </span>
           )}
-          <a href={href('/settings')} className="min-h-11 min-w-11 inline-flex items-center justify-center text-ink-2 hover:text-ink" aria-label="Einstellungen">
+          <a href={href('/settings')} className="min-h-11 min-w-11 inline-flex items-center justify-center" aria-label="Einstellungen">
             <Icon name="gear" size={22} />
           </a>
         </div>
@@ -50,10 +46,20 @@ function Header() {
   )
 }
 
+function Logo() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <rect x="1" y="1" width="24" height="24" rx="6" fill="var(--color-butter)" stroke="var(--color-ink)" strokeWidth="2" />
+      <circle cx="17.5" cy="9" r="3.2" fill="var(--color-coral)" stroke="var(--color-ink)" strokeWidth="1.6" />
+      <path d="M4 19c3-3 6-3 9 0s6 3 9 0" fill="none" stroke="var(--color-ink)" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 function BottomNav({ active }: { active: string }) {
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-30 bg-paper/95 backdrop-blur border-t border-ink/70 safe-bottom" aria-label="Hauptnavigation">
-      <ul className="mx-auto max-w-3xl grid grid-cols-5">
+    <nav className="fixed bottom-0 inset-x-0 z-30 px-3 pb-2 safe-bottom pointer-events-none" aria-label="Hauptnavigation">
+      <ul className="pointer-events-auto mx-auto max-w-xl grid grid-cols-5 win !rounded-[16px] px-1 py-1">
         {TABS.map((t) => {
           const on = active === t.path
           return (
@@ -61,13 +67,10 @@ function BottomNav({ active }: { active: string }) {
               <a
                 href={href(t.path)}
                 aria-current={on ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center pt-2 pb-1 min-h-[3.4rem] ${on ? 'text-forest' : 'text-ink-2'}`}
+                className={`flex flex-col items-center justify-center min-h-[3.2rem] rounded-[11px] ${on ? 'bg-butter border-2 border-ink' : 'border-2 border-transparent'}`}
               >
-                <span lang="ja" className={`jp text-[1.05rem] leading-none ${on ? '' : 'text-ink-2'}`}>
-                  {t.jp}
-                </span>
-                <span className={`text-[0.68rem] mt-1 tracking-wide ${on ? 'font-semibold' : ''}`}>{t.label}</span>
-                <span className={`mt-1 h-[2px] w-5 ${on ? 'bg-terra' : 'bg-transparent'}`} />
+                <Icon name={t.icon} size={21} />
+                <span className={`text-[0.7rem] mt-0.5 ${on ? 'font-bold' : 'font-medium text-ink-2'}`}>{t.label}</span>
               </a>
             </li>
           )
@@ -78,7 +81,7 @@ function BottomNav({ active }: { active: string }) {
 }
 
 function Page({ children }: { children: ReactNode }) {
-  return <main className="mx-auto max-w-3xl px-5 pt-5 pb-32 fade-in">{children}</main>
+  return <main className="mx-auto max-w-3xl px-4 pt-5 pb-32 fade-in">{children}</main>
 }
 
 export default function App() {
@@ -92,7 +95,7 @@ export default function App() {
   if (!ready) {
     return (
       <div className="min-h-dvh flex items-center justify-center">
-        <span className="serif text-2xl text-stone">TABi</span>
+        <span className="display font-bold text-2xl">TABi</span>
       </div>
     )
   }

@@ -4,11 +4,11 @@ Ein Japanisch-Crashkurs als installierbare Web-App (PWA) für deutschsprachige A
 
 ## Inhalt
 
-- **42-Tage-Lehrplan** in sechs Wochen (Überleben, Konbini & Einkaufen, Restaurant & Izakaya, Unterwegs, Unterkunft/Onsen/Familie, Simulationen & Abschlusstest). Jede Lektion: Ziele, 5–10 Ausdrücke, Erklärungen, Hörübung, aktives Erinnern, Mini-Dialog, Wiederholungsquiz. Hiragana in Woche 1, Katakana in Woche 2.
-- **Phrasenbuch** mit 223 Reisephrasen in 13 Kategorien plus 18 Zahlen/Grundwörter. Jede Phrase: Japanisch, Romaji (Hepburn mit Makron), Deutsch, Situation, Höflichkeitsstufe, Kontext, Alternative, typische Antwort, Verifikationsstatus.
+- **42-Tage-Lehrplan** in sechs Wochen (Überleben, Konbini & Einkaufen, Restaurant & Izakaya, Unterwegs, Unterkunft/Onsen/Familie, Simulationen & Abschlusstest). Jede Lektion: Ziele, 5–10 Ausdrücke, Erklärungen, Hörübung, aktives Erinnern, Mini-Dialog, Wiederholungsquiz.
+- **Phrasenbuch** mit 223 Reisephrasen in 13 Kategorien plus 18 Zahlen/Grundwörter. Alles in lateinischer Umschrift (Hepburn mit Makron), japanische Schrift nur zusätzlich und abschaltbar. Jede Phrase: Umschrift, Deutsch, Japanisch, Situation, Höflichkeitsstufe, Kontext, Alternative, typische Antwort, Verifikationsstatus.
 - **17 verzweigte Dialog-Simulationen** (Ramen-Laden, Izakaya, Konbini, Fahrkarten, Ryokan, Onsen, Taxi, mit Kindern im Restaurant, Missverständnis …) mit Feedback zu jeder Antwort.
-- **Übungsmodi**: Wiederholen (Leitner-System), aktives Erinnern, Hörtraining in 3 Stufen, Sprechen (Mikrofon optional, Selbstbewertung), Kana-Training, Abschlusstest.
-- **Nachschlagen**: Satzmuster, Aussprache, Kana-Tabellen, Kultur-Notizen.
+- **Übungsmodi**: Wiederholen (Leitner-System), aktives Erinnern, Hörtraining in 3 Stufen, Sprechen (Mikrofon optional, Selbstbewertung), Abschlusstest. Kein Schrift-Lernen.
+- **Nachschlagen**: Satzmuster, Aussprache, Kultur-Notizen.
 - **Fortschritt**: Kurstag, Lektionen, gelernte/gefestigte/fällige Phrasen, schwache Kategorien, Lernzeit.
 - **Einstellungen**: Romaji an/aus, japanische Stimme, Geschwindigkeit, Autoplay, Tagesziel, Schriftgröße, Kursbeginn, Export/Import (JSON), Zurücksetzen mit Bestätigung.
 
@@ -20,7 +20,7 @@ React 19 · TypeScript · Vite · Tailwind CSS 4 · IndexedDB (`idb`, plus synch
 
 ```
 src/
-  data/        Inhalte: phrases.ts, lessons.ts, scenarios.ts, guides.ts, kana.ts, types.ts
+  data/        Inhalte: phrases.ts, lessons.ts, scenarios.ts, guides.ts, types.ts
   lib/         srs.ts (Wiederholung), state.ts, persistence.ts, store.tsx, speech.ts (TTS),
                recognition.ts (Spracherkennung), search.ts, exercises.ts, router.ts, hooks.ts
   components/  ui.tsx, phrase.tsx, exercise.tsx, scenario.tsx
@@ -73,7 +73,7 @@ CHROME_PATH=/pfad/zu/chrome npm run test:e2e     # optional SHOTS=/tmp/shots fü
 
 | Offline verfügbar | Geräteabhängig / online |
 |---|---|
-| App, alle Lektionen, Phrasenbuch, Suche, Dialoge, Simulationen, Quiz, Kana, Fortschritt, Export/Import, Schriften | Sprachausgabe (Web Speech; auf iOS offline nicht garantiert), Spracherkennung (Chrome: serverbasiert), Installation/Updates |
+| App, alle Lektionen, Phrasenbuch, Suche, Dialoge, Simulationen, Quiz, Fortschritt, Export/Import, Schriften | Sprachausgabe (Web Speech; auf iOS offline nicht garantiert; nach Bluetooth-Wechsel ggf. „Audio neu starten“ in den Einstellungen), Spracherkennung (Chrome: serverbasiert), Installation/Updates |
 
 ## Audio
 

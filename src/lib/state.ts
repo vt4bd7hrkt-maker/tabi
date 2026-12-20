@@ -2,7 +2,8 @@ import type { CardState } from './srs'
 import type { Category } from '../data/types'
 
 export interface Settings {
-  romaji: boolean
+  /** Japanische Schrift klein unter der Umschrift anzeigen */
+  showJa: boolean
   voiceURI: string | null
   rate: number
   slowRate: number
@@ -39,7 +40,7 @@ export interface AppState {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  romaji: true,
+  showJa: true,
   voiceURI: null,
   rate: 0.9,
   slowRate: 0.6,

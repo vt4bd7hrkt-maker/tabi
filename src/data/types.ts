@@ -81,7 +81,6 @@ export interface Lesson {
   /** Wer ist A, wer ist B im Mini-Dialog */
   roles: [string, string]
   dialogue: DialogueLine[]
-  kana?: { script: 'hiragana' | 'katakana'; chars: string[]; words?: (Line)[] }
   scenarios?: string[]
   culture?: string[]
   patterns?: string[]
@@ -123,7 +122,10 @@ export interface CultureNote {
 
 export interface Pattern {
   id: string
+  /** Muster in Romaji */
   pattern: string
+  /** Muster in japanischer Schrift (klein angezeigt) */
+  ja: string
   meaning: string
   explanation: string
   structure: string

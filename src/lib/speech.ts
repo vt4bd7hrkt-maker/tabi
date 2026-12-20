@@ -6,11 +6,17 @@
  * 2. Sonst: Web Speech API (synthetische Stimme) – NUR mit einer japanischen Stimme.
  *    Es wird nie stillschweigend eine deutsche oder englische Stimme verwendet.
  *
- * Hinweis: Ob die Sprachausgabe offline funktioniert, hängt vom Gerät ab.
- * Auf iOS ist das nicht garantiert.
+ * Robustheit (vor allem iOS Safari): Nach einem Wechsel des Audio-Ausgangs
+ * (z. B. Bluetooth aus) bleibt die Sprachausgabe manchmal „hängen“ – sie meldet
+ * sich als beschäftigt oder pausiert und gibt nichts mehr aus. Deshalb:
+ *  - vor jeder Ausgabe: abbrechen, ggf. fortsetzen, Stimmen frisch holen
+ *  - Wächter: Beginnt die Ausgabe nicht innerhalb kurzer Zeit, wird die
+ *    Engine zurückgesetzt und einmal neu versucht (ohne gespeichertes
+ *    Stimmen-Objekt, nur mit Sprache ja-JP)
+ *  - bei Gerätewechsel und beim Zurückkehren in die App wird zurückgesetzt
  */
 
-export type SpeakResult = 'ok' | 'no-voice' | 'unsupported' | 'cancelled' | 'error'
+export type SpeakResult = 'ok' | 'no-voice' | 'unsupported' | 'cancelled' | 'error' | 'stuck'
 
 export interface Playable {
   ja: string
@@ -62,13 +68,44 @@ export function ttsText(ja: string): string {
 let currentAudio: HTMLAudioElement | null = null
 let generation = 0
 
+/** Sprachausgabe hart zurücksetzen – hilft, wenn sie nach einem Ausgangswechsel hängt. */
+export function resetSpeech(): void {
+  if (!speechSupported()) return
+  const synth = window.speechSynthesis
+  try {
+    synth.cancel()
+    // iOS: eine pausierte Engine nimmt neue Ausgaben an, spielt sie aber nicht ab
+    synth.resume()
+  } catch {
+    /* ignorieren */
+  }
+}
+
 export function stopSpeaking(): void {
   generation++
-  if (speechSupported()) window.speechSynthesis.cancel()
+  resetSpeech()
   if (currentAudio) {
     currentAudio.pause()
     currentAudio = null
   }
+}
+
+let watchersInstalled = false
+/** Bei Wechsel des Audiogeräts oder Rückkehr in die App die Engine zurücksetzen. */
+export function installSpeechWatchers(): void {
+  if (watchersInstalled || typeof window === 'undefined') return
+  watchersInstalled = true
+  const reset = () => {
+    if (!speechSupported()) return
+    const synth = window.speechSynthesis
+    if (synth.speaking || synth.pending || synth.paused) stopSpeaking()
+    else resetSpeech()
+  }
+  navigator.mediaDevices?.addEventListener?.('devicechange', reset)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') reset()
+  })
+  window.addEventListener('pageshow', reset)
 }
 
 function playRecording(src: string, rate: number): Promise<SpeakResult> {
@@ -82,9 +119,47 @@ function playRecording(src: string, rate: number): Promise<SpeakResult> {
   })
 }
 
-export async function speak(item: Playable, opts: { rate: number; voiceURI: string | null }): Promise<SpeakResult> {
-  stopSpeaking()
-  const gen = generation
+/** Wie lange auf den Start der Ausgabe gewartet wird, bevor neu versucht wird. */
+const START_TIMEOUT = 1600
+
+/**
+ * Eine Zeile sprechen. Liefert 'stuck', wenn die Engine nicht startet –
+ * der Aufrufer versucht es dann einmal mit frischem Zustand erneut.
+ */
+function utter(text: string, voice: SpeechSynthesisVoice | null, rate: number, gen: number): Promise<SpeakResult> {
+  return new Promise((resolve) => {
+    const synth = window.speechSynthesis
+    const u = new SpeechSynthesisUtterance(text)
+    if (voice) u.voice = voice
+    u.lang = voice?.lang ?? 'ja-JP'
+    u.rate = rate
+    u.pitch = 1
+    let started = false
+    let settled = false
+    const finish = (r: SpeakResult) => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(startTimer)
+      window.clearTimeout(endTimer)
+      resolve(gen !== generation && r === 'ok' ? 'cancelled' : r)
+    }
+    u.onstart = () => {
+      started = true
+    }
+    u.onend = () => finish('ok')
+    u.onerror = (e) => finish(e.error === 'canceled' || e.error === 'interrupted' ? 'cancelled' : 'error')
+    synth.speak(u)
+    if (synth.paused) synth.resume()
+    // Startet die Ausgabe nicht, hängt die Engine (typisch nach Bluetooth-Wechsel auf iOS)
+    const startTimer = window.setTimeout(() => {
+      if (!started && !synth.speaking) finish('stuck')
+    }, START_TIMEOUT)
+    // Sicherheitsnetz, falls Safari kein onend meldet
+    const endTimer = window.setTimeout(() => finish('ok'), START_TIMEOUT + Math.max(4000, text.length * 600))
+  })
+}
+
+async function speakOne(item: Playable, opts: { rate: number; voiceURI: string | null }, gen: number): Promise<SpeakResult> {
   if (item.recording) return playRecording(item.recording, opts.rate)
   if (!speechSupported()) return 'unsupported'
   let voice = pickVoice(opts.voiceURI)
@@ -94,24 +169,23 @@ export async function speak(item: Playable, opts: { rate: number; voiceURI: stri
   }
   if (!voice) return 'no-voice'
   if (gen !== generation) return 'cancelled'
-  return new Promise((resolve) => {
-    const u = new SpeechSynthesisUtterance(ttsText(item.ja))
-    u.voice = voice
-    u.lang = voice.lang
-    u.rate = opts.rate
-    u.pitch = 1
-    let settled = false
-    const finish = (r: SpeakResult) => {
-      if (settled) return
-      settled = true
-      resolve(gen !== generation && r === 'ok' ? 'cancelled' : r)
-    }
-    u.onend = () => finish('ok')
-    u.onerror = (e) => finish(e.error === 'canceled' || e.error === 'interrupted' ? 'cancelled' : 'error')
-    window.speechSynthesis.speak(u)
-    // Safari pausiert manchmal stumm – Sicherheitsnetz
-    window.setTimeout(() => finish('ok'), Math.max(4000, item.ja.length * 600))
-  })
+  const text = ttsText(item.ja)
+  const first = await utter(text, voice, opts.rate, gen)
+  if (first !== 'stuck' && first !== 'error') return first
+  if (gen !== generation) return 'cancelled'
+  // Zweiter Versuch mit frisch zurückgesetzter Engine und frisch geholter Stimme
+  resetSpeech()
+  await new Promise((r) => window.setTimeout(r, 250))
+  if (gen !== generation) return 'cancelled'
+  const fresh = japaneseVoices().find((v) => v.voiceURI === voice.voiceURI) ?? pickVoice(opts.voiceURI)
+  const second = await utter(text, fresh, opts.rate, gen)
+  return second
+}
+
+export async function speak(item: Playable, opts: { rate: number; voiceURI: string | null }): Promise<SpeakResult> {
+  stopSpeaking()
+  const gen = generation
+  return speakOne(item, opts, gen)
 }
 
 /** Mehrere Zeilen nacheinander, abbrechbar über stopSpeaking(). */
@@ -124,34 +198,9 @@ export async function speakSequence(
   for (let i = 0; i < items.length; i++) {
     if (gen !== generation) return 'cancelled'
     opts.onLine?.(i)
-    const r = await speakInSequence(items[i], opts, gen)
+    const r = await speakOne(items[i], opts, gen)
     if (r !== 'ok') return r
     await new Promise((res) => window.setTimeout(res, opts.gapMs ?? 500))
   }
   return gen === generation ? 'ok' : 'cancelled'
-}
-
-async function speakInSequence(item: Playable, opts: { rate: number; voiceURI: string | null }, gen: number): Promise<SpeakResult> {
-  if (gen !== generation) return 'cancelled'
-  if (item.recording) return playRecording(item.recording, opts.rate)
-  if (!speechSupported()) return 'unsupported'
-  const voice = pickVoice(opts.voiceURI)
-  if (!voice) return 'no-voice'
-  return new Promise((resolve) => {
-    const u = new SpeechSynthesisUtterance(ttsText(item.ja))
-    u.voice = voice
-    u.lang = voice.lang
-    u.rate = opts.rate
-    let settled = false
-    const finish = (r: SpeakResult) => {
-      if (!settled) {
-        settled = true
-        resolve(gen !== generation ? 'cancelled' : r)
-      }
-    }
-    u.onend = () => finish('ok')
-    u.onerror = (e) => finish(e.error === 'canceled' || e.error === 'interrupted' ? 'cancelled' : 'error')
-    window.speechSynthesis.speak(u)
-    window.setTimeout(() => finish('ok'), Math.max(4000, item.ja.length * 600))
-  })
 }

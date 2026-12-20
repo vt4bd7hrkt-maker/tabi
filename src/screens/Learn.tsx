@@ -2,13 +2,12 @@ import { useStore } from '../lib/store'
 import { nextLessonDay } from '../lib/state'
 import { href } from '../lib/router'
 import { LESSONS, WEEKS } from '../data/lessons'
-import { Eyebrow, Icon, SectionTitle } from '../components/ui'
+import { Icon, PageTitle, Window } from '../components/ui'
 
 const GUIDES = [
-  { topic: 'pronunciation', title: 'Aussprache', jp: '発音', text: 'Vokale, lange Laute, kleines っ, ん, Rhythmus' },
-  { topic: 'patterns', title: 'Satzmuster', jp: '文型', text: 'Die acht Muster, mit denen Sie fast alles sagen' },
-  { topic: 'kana', title: 'Hiragana & Katakana', jp: 'かな', text: 'Alle Zeichen mit Lesung und Audio' },
-  { topic: 'culture', title: 'Kultur-Notizen', jp: '文化', text: 'Restaurant, Onsen, Bezahlen, Trinkgeld' },
+  { topic: 'patterns', title: 'Satzmuster', text: 'Mit wenigen Mustern viel sagen', tone: 'bg-sky' },
+  { topic: 'pronunciation', title: 'Aussprache', text: 'Lange Vokale, Doppel-Konsonanten', tone: 'bg-butter' },
+  { topic: 'culture', title: 'Kultur', text: 'Restaurant, Onsen, Bezahlen', tone: 'bg-terra-soft' },
 ]
 
 export function LearnScreen() {
@@ -16,57 +15,47 @@ export function LearnScreen() {
   const next = nextLessonDay(state.completed)
   return (
     <div>
-      <Eyebrow>42 Tage · 6 Wochen</Eyebrow>
-      <h1 className="serif text-[2.4rem] leading-tight mt-1">Lernen</h1>
-      <p className="text-ink-2 mt-2 leading-relaxed">Jede Lektion dauert 15–20 Minuten: Ziele, Ausdrücke, Hören, Erinnern, ein kurzer Dialog und eine Wiederholung. Sie können jede Lektion jederzeit öffnen.</p>
+      <PageTitle title="Lernen" sub="42 Lektionen · 6 Wochen" />
 
-      <section className="mt-8">
-        <SectionTitle title="Nachschlagen" kicker="Grundlagen" />
-        <div className="grid grid-cols-2 gap-px bg-rule border border-rule">
-          {GUIDES.map((g) => (
-            <a key={g.topic} href={href(`/guide/${g.topic}`)} className="bg-card p-4 hover:bg-paper-2/60 min-h-28 flex flex-col">
-              <span lang="ja" className="jp text-xl text-forest">
-                {g.jp}
-              </span>
-              <span className="serif text-lg mt-1 leading-tight">{g.title}</span>
-              <span className="text-xs text-ink-2 mt-1 leading-snug">{g.text}</span>
-            </a>
-          ))}
-        </div>
-      </section>
+      <div className="grid gap-2.5 sm:grid-cols-3">
+        {GUIDES.map((g) => (
+          <a key={g.topic} href={href(`/guide/${g.topic}`)} className={`press win !rounded-[12px] px-4 py-3 flex items-center gap-3 ${g.tone}`}>
+            <span className="flex-1 min-w-0">
+              <span className="display font-bold text-[1.1rem] leading-tight block">{g.title}</span>
+              <span className="text-sm text-ink-2 leading-snug">{g.text}</span>
+            </span>
+            <Icon name="next" size={16} />
+          </a>
+        ))}
+      </div>
 
       {WEEKS.map((w) => (
-        <section key={w.week} className="mt-10">
-          <SectionTitle index={String(w.week).padStart(2, '0')} title={w.title} kicker={`Woche ${w.week} · ${w.subtitle}`} />
+        <Window key={w.week} title={`woche ${w.week}`} className="mt-6" bodyClass="">
+          <div className="px-4 pt-3 pb-2">
+            <h2 className="display font-bold text-[1.3rem] leading-tight">{w.title}</h2>
+            <div className="text-sm text-ink-2">{w.subtitle}</div>
+          </div>
           <ol>
             {LESSONS.filter((l) => l.week === w.week).map((l) => {
               const done = !!state.completed[l.day]
               const isNext = l.day === next
               return (
                 <li key={l.day}>
-                  <a href={href(`/lesson/${l.day}`)} className={`flex items-center gap-4 py-3.5 border-b border-rule hover:bg-paper-2/50 px-1 ${isNext ? 'bg-moss/40' : ''}`}>
-                    <span className={`serif text-2xl w-9 tabular-nums text-right ${done ? 'text-stone' : 'text-ink'}`}>{l.day}</span>
+                  <a href={href(`/lesson/${l.day}`)} className={`flex items-center gap-3 py-3 px-4 border-t-2 border-ink/10 hover:bg-butter-soft ${isNext ? 'bg-butter-soft' : ''}`}>
+                    <span className={`shrink-0 h-9 w-9 rounded-full border-2 border-ink inline-flex items-center justify-center display font-bold tabular-nums ${done ? 'bg-moss' : isNext ? 'bg-butter' : 'bg-card'}`}>
+                      {done ? <Icon name="check" size={16} /> : l.day}
+                    </span>
                     <span className="flex-1 min-w-0">
-                      <span className="block serif text-[1.15rem] leading-snug">{l.title}</span>
+                      <span className="block display font-bold text-[1.05rem] leading-snug">{l.title}</span>
                       <span className="block text-sm text-ink-2 truncate">{l.subtitle}</span>
                     </span>
-                    <span className="shrink-0 text-xs">
-                      {done ? (
-                        <span className="inline-flex items-center gap-1 text-forest">
-                          <Icon name="check" size={16} /> erledigt
-                        </span>
-                      ) : isNext ? (
-                        <span className="text-terra font-medium">als Nächstes</span>
-                      ) : (
-                        <span className="text-stone">{l.minutes} Min.</span>
-                      )}
-                    </span>
+                    <span className="shrink-0 mono text-xs text-ink-2">{done ? 'erledigt' : isNext ? 'als Nächstes' : `${l.minutes} min`}</span>
                   </a>
                 </li>
               )
             })}
           </ol>
-        </section>
+        </Window>
       ))}
     </div>
   )

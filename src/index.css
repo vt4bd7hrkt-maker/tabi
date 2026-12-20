@@ -1,28 +1,43 @@
 @import 'tailwindcss';
 
+/*
+ * TABi – Retro-Desktop-Look: cremefarbener Grund mit weichen Farbwellen,
+ * Inhalte in „Fenstern“ mit dicker Kontur, harter Schlagschatten,
+ * Titelleisten mit zwei Kreisen. Lesbarkeit geht vor: Text steht immer
+ * dunkel auf hellem, ruhigem Grund.
+ */
 @theme {
-  --color-paper: #f4f0e7;
-  --color-paper-2: #ebe5d8;
-  --color-card: #faf8f3;
-  --color-ink: #24241f;
-  --color-ink-2: #4a4943;
-  --color-stone: #66635b;
-  --color-rule: #d9d2c3;
-  --color-forest: #1f3b2f;
-  --color-forest-2: #2f5444;
-  --color-moss: #dfe5dc;
-  --color-terra: #9c4b2a;
-  --color-terra-soft: #f1ddd2;
+  --color-paper: #f3ecdb;
+  --color-paper-2: #ebe2cc;
+  --color-card: #fffaf0;
+  --color-ink: #1d1c19;
+  --color-ink-2: #44423c;
+  --color-stone: #5f5c54;
+  --color-rule: #d8cdb4;
+  /* Hauptakzent: Fensterblau */
+  --color-forest: #2c5d9e;
+  --color-forest-2: #244f88;
+  /* helle Flächen */
+  --color-moss: #d3e8e6;
+  --color-sky: #b8dcdb;
+  --color-butter: #f2d27e;
+  --color-butter-soft: #fbeec7;
+  /* Warnfarbe / zweiter Akzent */
+  --color-terra: #a8432b;
+  --color-terra-soft: #f8dccf;
+  --color-coral: #ec8a6d;
 
-  --font-serif: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-serif: 'Space Grotesk Variable', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
   --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-jp: 'Hiragino Mincho ProN', 'Hiragino Mincho Pro', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', 'Source Han Serif JP', serif;
-  --font-jp-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', YuGothic, 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-jp: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', YuGothic, 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
 }
 
 :root {
   --scale: 1;
   color-scheme: light;
+  --line: 2px solid var(--color-ink);
 }
 
 html {
@@ -33,7 +48,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--color-paper);
+  background-color: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -41,15 +56,16 @@ body {
   overflow-x: hidden;
 }
 
-/* subtle paper grain via layered gradients (no images) */
+/* Weiche Farbbänder im Hintergrund – fest, damit Scrollen ruhig bleibt */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(rgba(36, 36, 31, 0.035) 1px, transparent 1px);
-  background-size: 3px 3px;
   z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cpath d='M-50 120 C 80 60 160 260 450 150 L450 300 C 220 400 90 220 -50 330 Z' fill='%23cde5e2'/%3E%3Cpath d='M-50 520 C 120 440 230 650 450 560 L450 700 C 260 790 110 600 -50 720 Z' fill='%23f6e1a9'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  opacity: 0.9;
 }
 
 #root {
@@ -60,29 +76,70 @@ body::before {
 
 .jp {
   font-family: var(--font-jp);
-  font-feature-settings: 'palt';
   line-break: strict;
   word-break: normal;
   overflow-wrap: anywhere;
 }
-.jp-sans {
-  font-family: var(--font-jp-sans);
+.serif,
+.display {
+  font-family: var(--font-display);
 }
-.serif {
-  font-family: var(--font-serif);
+.mono {
+  font-family: var(--font-mono);
 }
 
+/* Kleine Überschriften: Mono, ruhig, gut lesbar */
 .eyebrow {
-  font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
   color: var(--color-stone);
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.rule {
-  border-color: var(--color-rule);
+/* Fenster */
+.win {
+  background: var(--color-card);
+  border: var(--line);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+.win-flat {
+  background: var(--color-card);
+  border: var(--line);
+  border-radius: 12px;
+}
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.1rem;
+  padding: 0 0.75rem;
+  border-bottom: var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-ink);
+}
+.dots {
+  display: inline-flex;
+  gap: 5px;
+  flex: none;
+}
+.dots i {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  display: block;
+}
+
+/* Gedrückter Zustand für Kontur-Buttons */
+.press {
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.press:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--color-ink) !important;
 }
 
 .safe-bottom {
@@ -98,7 +155,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-terra);
+  outline: 3px solid var(--color-forest);
   outline-offset: 2px;
 }
 
@@ -107,13 +164,6 @@ a {
 }
 .no-scrollbar {
   scrollbar-width: none;
-}
-
-.vertical-jp {
-  writing-mode: vertical-rl;
-  font-family: var(--font-jp);
-  letter-spacing: 0.35em;
-  line-height: 1.2;
 }
 
 @media (prefers-reduced-motion: no-preference) {

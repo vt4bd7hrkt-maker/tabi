@@ -4,7 +4,7 @@ import { dueQueue, grade, INTERVALS, isWeak, newCard, confidence } from '../lib/
 import { courseDay, initialState, nextLessonDay, sanitizeState } from '../lib/state'
 import { normLatin, searchPhrases } from '../lib/search'
 import { PHRASES } from '../data/phrases'
-import { chooseJapanese, finalTest, kanaQuestion, lessonListening, lessonReview, listenMeaning, listenResponse, listeningSet } from '../lib/exercises'
+import { chooseJapanese, finalTest, lessonListening, lessonReview, listenMeaning, listenResponse, listeningSet } from '../lib/exercises'
 import { LESSONS } from '../data/lessons'
 import { loadState, saveState } from '../lib/persistence'
 import { normalizeJa, similarity } from '../lib/recognition'
@@ -73,10 +73,10 @@ describe('Zustand', () => {
     expect(nextLessonDay(all)).toBeNull()
   })
   it('Import validiert und ergänzt fehlende Felder', () => {
-    const s = sanitizeState({ version: 1, startDate: '2026-03-01', favorites: ['g01', 5], settings: { romaji: false } })
+    const s = sanitizeState({ version: 1, startDate: '2026-03-01', favorites: ['g01', 5], settings: { showJa: false } })
     expect(s.startDate).toBe('2026-03-01')
     expect(s.favorites).toEqual(['g01'])
-    expect(s.settings.romaji).toBe(false)
+    expect(s.settings.showJa).toBe(false)
     expect(s.settings.rate).toBe(initialState().settings.rate)
     expect(() => sanitizeState({ version: 99 })).toThrow()
     expect(() => sanitizeState('kaputt')).toThrow()
@@ -137,10 +137,12 @@ describe('Übungen', () => {
     expect(ft.length).toBe(20)
     expect(new Set(ft.map((q) => q.phraseId)).size).toBe(20)
   })
-  it('Kana-Fragen', () => {
-    const q = kanaQuestion('か', ['か', 'き', 'く'])
-    expect(q.choices.find((c) => c.correct)?.label).toBe('ka')
-    expect(new Set(q.choices.map((c) => c.label)).size).toBe(4)
+  it('Auswahlfragen zeigen Umschrift als Haupttext, Japanisch nur zusätzlich', () => {
+    const q = chooseJapanese(PHRASES[30])
+    for (const c of q.choices) {
+      expect(/[\u3040-\u30ff\u4e00-\u9faf]/.test(c.label)).toBe(false)
+      expect(c.ja).toBeTruthy()
+    }
   })
 })
 

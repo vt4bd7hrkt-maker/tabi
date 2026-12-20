@@ -6,7 +6,7 @@ import type { Question } from '../lib/exercises'
 import type { Grade } from '../lib/srs'
 import { useAudio } from '../lib/hooks'
 import { useStore } from '../lib/store'
-import { AudioMessage, JaText, PhraseCard, Romaji } from './phrase'
+import { AudioMessage, JaSmall, PhraseCard, Say } from './phrase'
 import { Button, Icon, ProgressBar } from './ui'
 
 export interface QuizResult {
@@ -14,7 +14,7 @@ export interface QuizResult {
   correct: boolean
 }
 
-/** Multiple-Choice-Quiz für Hör-, Antwort-, Auswahl- und Kana-Fragen */
+/** Multiple-Choice-Quiz für Hör-, Antwort- und Auswahlfragen */
 export function Quiz({ questions, onDone, autoplay }: { questions: Question[]; onDone: (r: QuizResult[]) => void; autoplay?: boolean }) {
   const [i, setI] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
@@ -56,12 +56,7 @@ export function Quiz({ questions, onDone, autoplay }: { questions: Question[]; o
         </span>
       </div>
       <div className="eyebrow mb-2">{q.prompt}</div>
-      {q.kind === 'kana' && q.display && (
-        <div lang="ja" className="jp text-[5rem] leading-none text-center py-6">
-          {q.display}
-        </div>
-      )}
-      {q.kind === 'choose-japanese' && q.display && <div className="serif text-[1.35rem] leading-snug mb-2">„{q.display}“</div>}
+      {q.kind === 'choose-japanese' && q.display && <div className="display font-bold text-[1.4rem] leading-snug mb-2">„{q.display}“</div>}
       {q.audio && (
         <div className="flex gap-2 my-3">
           <Button variant={isListen ? 'primary' : 'ghost'} onClick={() => audio.play(q.audio!, q.id)}>
@@ -77,7 +72,7 @@ export function Quiz({ questions, onDone, autoplay }: { questions: Question[]; o
       <AudioMessage message={audio.message} onClose={audio.clearMessage} />
       {isListen && audio.message && picked === null && q.audio && (
         <div className="text-sm text-ink-2 mb-2">
-          Text statt Audio: <span lang="ja" className="jp">{q.audio.ja}</span>
+          Text statt Audio: <strong>{q.audio.romaji}</strong>
         </div>
       )}
       <div className="grid gap-2 mt-3">
@@ -85,22 +80,18 @@ export function Quiz({ questions, onDone, autoplay }: { questions: Question[]; o
           const state = picked === null ? 'idle' : c.correct ? 'correct' : picked === idx ? 'wrong' : 'dim'
           const cls =
             state === 'correct'
-              ? 'border-forest bg-moss'
+              ? 'bg-moss'
               : state === 'wrong'
-                ? 'border-terra bg-terra-soft'
+                ? 'bg-terra-soft'
                 : state === 'dim'
-                  ? 'border-rule opacity-50'
-                  : 'border-rule bg-card hover:border-ink/60'
+                  ? 'bg-card text-ink-2 border-ink/40'
+                  : 'bg-card hover:bg-butter-soft shadow-[3px_3px_0_var(--color-ink)] press'
           return (
-            <button key={idx} type="button" onClick={() => choose(idx)} disabled={picked !== null} className={`text-left min-h-14 px-4 py-3 border rounded-[3px] transition-colors ${cls}`}>
-              {q.kind === 'kana' ? (
-                <span className="serif text-xl">{c.label}</span>
-              ) : /[\u3040-\u30ff\u4e00-\u9faf]/.test(c.label) ? (
+            <button key={idx} type="button" data-choice onClick={() => choose(idx)} disabled={picked !== null} className={`text-left min-h-14 px-4 py-3 border-2 border-ink rounded-[10px] transition-colors ${cls}`}>
+              {c.ja ? (
                 <>
-                  <span lang="ja" className="jp text-[1.15rem] block">
-                    {c.label}
-                  </span>
-                  {c.sub && <Romaji text={c.sub} className="text-sm" />}
+                  <span className="display font-bold text-[1.08rem] block leading-snug">{c.label}</span>
+                  <JaSmall text={c.ja} />
                 </>
               ) : (
                 <span>{c.label}</span>
@@ -112,7 +103,7 @@ export function Quiz({ questions, onDone, autoplay }: { questions: Question[]; o
       {picked !== null && (
         <div className="mt-4 fade-in">
           <div className={`text-sm font-medium ${q.choices[picked].correct ? 'text-forest' : 'text-terra'}`}>{q.choices[picked].correct ? 'Richtig.' : 'Nicht ganz.'}</div>
-          {q.explain && <div lang="ja" className="text-sm text-ink-2 mt-1 leading-relaxed">{q.explain}</div>}
+          {q.explain && <div className="text-sm text-ink-2 mt-1 leading-relaxed">{q.explain}</div>}
           <Button variant="primary" className="mt-4 w-full" onClick={next}>
             {i + 1 >= questions.length ? 'Auswerten' : 'Weiter'} <Icon name="next" size={16} />
           </Button>
@@ -127,27 +118,27 @@ export function QuizSummary({ results, onContinue, label = 'Weiter' }: { results
   const wrong = results.filter((r) => !r.correct)
   return (
     <div className="fade-in">
-      <div className="serif text-3xl">
-        {correct} <span className="text-stone">von</span> {results.length}
+      <div className="display font-bold text-4xl">
+        {correct} <span className="text-stone">/</span> {results.length}
       </div>
       <div className="text-sm text-ink-2 mt-1">richtig beantwortet</div>
       {wrong.length > 0 && (
         <div className="mt-5">
           <div className="eyebrow mb-2">Noch einmal ansehen</div>
-          <ul className="divide-y divide-rule border-y border-rule">
+          <ul className="divide-y-2 divide-ink/10 win-flat px-4">
             {wrong.map((r) => {
               const p = r.question.phraseId ? getPhrase(r.question.phraseId) : null
               return (
                 <li key={r.question.id} className="py-2">
                   {p ? (
                     <>
-                      <div lang="ja" className="jp text-lg">{p.ja}</div>
+                      <div className="display font-bold">{p.romaji}</div>
                       <div className="text-sm text-ink-2">{p.de}</div>
                     </>
                   ) : (
                     <div className="text-sm">
-                      <span lang="ja" className="jp text-lg mr-2">{r.question.display}</span>
-                      {r.question.choices.find((c) => c.correct)?.label}
+                      {r.question.display && <span className="mr-2">{r.question.display}</span>}
+                      <strong>{r.question.choices.find((c) => c.correct)?.label}</strong>
                     </div>
                   )}
                 </li>
@@ -200,7 +191,7 @@ export function RecallSession({ ids, onDone, requeueWrong = true }: { ids: strin
         <ProgressBar value={Math.max(0, (total - queue.length) / total)} />
         <span className="text-xs text-stone tabular-nums shrink-0">noch {queue.length}</span>
       </div>
-      <div className="eyebrow mb-2">Wie sagt man das auf Japanisch? Erst überlegen, dann aufdecken.</div>
+      <div className="eyebrow mb-2">Erst überlegen, dann aufdecken.</div>
       <PhraseCard
         key={phrase.id + queue.length}
         phrase={phrase}
@@ -209,7 +200,7 @@ export function RecallSession({ ids, onDone, requeueWrong = true }: { ids: strin
         showMeta={false}
         footer={
           revealed ? (
-            <div className="mt-5 pt-4 border-t border-rule">
+            <div className="mt-5 pt-4 border-t-2 border-ink/15">
               <div className="eyebrow mb-2">Wie gut wussten Sie es?</div>
               <div className="grid grid-cols-3 gap-2">
                 <Button variant="primary" onClick={() => rate('knew')}>
@@ -218,7 +209,7 @@ export function RecallSession({ ids, onDone, requeueWrong = true }: { ids: strin
                 <Button variant="secondary" onClick={() => rate('unsure')}>
                   Unsicher
                 </Button>
-                <Button variant="ghost" className="!border-terra/60 !text-terra" onClick={() => rate('didnt')}>
+                <Button variant="secondary" className="!bg-terra-soft" onClick={() => rate('didnt')}>
                   Nicht gewusst
                 </Button>
               </div>
@@ -243,7 +234,7 @@ export function MiniDialogue({ lines, roles }: { lines: DialogueLine[]; roles: [
         <Button variant="primary" onClick={() => (playingAll ? audio.stop() : audio.playAll(resolved, 'dialogue', setActive))}>
           <Icon name={playingAll ? 'stop' : 'play'} size={16} /> {playingAll ? 'Stopp' : 'Ganzen Dialog anhören'}
         </Button>
-        <Button variant="ghost" onClick={() => audio.playAll(resolved, 'dialogue-slow', setActive, true)}>
+        <Button variant="secondary" onClick={() => audio.playAll(resolved, 'dialogue-slow', setActive, true)}>
           <Icon name="slow" size={16} /> Langsam
         </Button>
         <Button variant="quiet" onClick={() => setShowDe((v) => !v)}>
@@ -254,23 +245,22 @@ export function MiniDialogue({ lines, roles }: { lines: DialogueLine[]; roles: [
       <ol className="space-y-3 mt-2">
         {resolved.map((l, idx) => (
           <li key={idx} className={`flex flex-col ${l.speaker === 'A' ? 'items-start' : 'items-end'}`}>
-            <div className={`text-[0.65rem] uppercase tracking-wider mb-1 ${l.speaker === 'A' ? 'text-forest' : 'text-terra'}`}>{l.speaker === 'A' ? roles[0] : roles[1]}</div>
+            <div className="mono text-[0.7rem] text-ink-2 mb-1">{l.speaker === 'A' ? roles[0] : roles[1]}</div>
             <button
               type="button"
               onClick={() => {
                 setActive(idx)
                 audio.play(l, `dl-${idx}`)
               }}
-              className={`max-w-[88%] min-w-0 text-left border px-3 py-2 rounded-[3px] transition-colors ${active === idx ? 'border-forest bg-moss/60' : l.speaker === 'A' ? 'border-forest/30 bg-moss/30' : 'border-rule bg-card'}`}
+              className={`max-w-[88%] min-w-0 text-left border-2 border-ink px-3 py-2 rounded-[12px] transition-colors ${active === idx ? 'bg-butter' : l.speaker === 'A' ? 'bg-moss' : 'bg-card'}`}
             >
-              <JaText text={l.ja} size="md" />
-              <Romaji text={l.romaji} className="text-sm" />
+              <Say line={l} size="md" />
               {showDe && <div className="text-sm text-ink-2 mt-0.5">{l.de}</div>}
             </button>
           </li>
         ))}
       </ol>
-      <div className="text-xs text-stone mt-3">Tippen Sie auf eine Zeile, um sie einzeln zu hören.</div>
+      <div className="mono text-xs text-stone mt-3">Zeile antippen = einzeln hören</div>
     </div>
   )
 }

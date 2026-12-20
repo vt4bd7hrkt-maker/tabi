@@ -1,5 +1,4 @@
 import type { Lesson } from './types'
-import { ROWS } from './kana'
 
 /*
  * 42-Tage-Lehrplan. Jede Lektion: Ziele, 5–10 Ausdrücke, kurze Erklärungen,
@@ -9,8 +8,8 @@ import { ROWS } from './kana'
  */
 
 export const WEEKS = [
-  { week: 1, title: 'Überleben auf Japanisch', subtitle: 'Grüßen, danken, verstehen, zählen, Hiragana' },
-  { week: 2, title: 'Konbini & Einkaufen', subtitle: 'Kasse, Bezahlen, Fragen, Katakana' },
+  { week: 1, title: 'Überleben auf Japanisch', subtitle: 'Grüßen, danken, nachfragen, zählen' },
+  { week: 2, title: 'Konbini & Einkaufen', subtitle: 'Kasse, Bezahlen, Fragen' },
   { week: 3, title: 'Restaurant & Izakaya', subtitle: 'Platz, Bestellen, Allergien, Bezahlen' },
   { week: 4, title: 'Unterwegs', subtitle: 'Bahnhof, Tickets, Wege, Taxi' },
   { week: 5, title: 'Unterkunft, Onsen & Familie', subtitle: 'Check-in, Ryokan, Bad, mit Kindern' },
@@ -22,35 +21,27 @@ export const LESSONS: Lesson[] = [
   {
     day: 1, week: 1, minutes: 15,
     title: 'Erste Worte', subtitle: 'Hallo, danke, Entschuldigung, ja und nein',
-    objectives: ['Fünf Wörter sprechen, die Sie in jeder Situation brauchen', 'Die fünf japanischen Vokale sauber aussprechen', 'Die Hiragana あ い う え お erkennen'],
+    objectives: ['Fünf Wörter sprechen, die Sie in jeder Situation brauchen', 'Die fünf japanischen Vokale sauber aussprechen'],
     items: ['g01', 'g04', 'g05', 'g07', 'g08'],
     notes: [
-      { title: 'Romaji ist eine Krücke', body: 'Die lateinische Umschrift hilft am Anfang. Ziel ist aber, die japanische Schrift zu lesen und vor allem zu hören. Sie können Romaji später in den Einstellungen ausblenden.' },
       { title: 'Fünf klare Vokale', body: 'a, i, u, e, o – kurz und ohne Gleitlaut. „ai“ ist a + i, kein deutsches „ei“. Hören Sie bei jeder Phrase genau hin.' },
-      { title: 'すみません ist Ihr Schweizer Taschenmesser', body: 'Es ruft Personal, entschuldigt kleine Störungen und kann sogar „danke“ bedeuten, wenn sich jemand für Sie Mühe gemacht hat.' },
+      { title: '„Sumimasen“ ist Ihr Schweizer Taschenmesser', body: 'Es ruft Personal, entschuldigt kleine Störungen und kann sogar „danke“ bedeuten, wenn sich jemand für Sie Mühe gemacht hat.' },
     ],
     roles: ['Sie', 'Gastgeberin'],
     dialogue: [['B', 'g01'], ['A', 'g01'], ['B', 'どうぞ。', 'Dōzo.', 'Bitte schön. (reicht Ihnen Tee)'], ['A', 'g04']],
-    kana: { script: 'hiragana', chars: ROWS.hA, words: [
-      { ja: 'あい', romaji: 'ai', de: 'Liebe' }, { ja: 'いえ', romaji: 'ie', de: 'Haus' }, { ja: 'うえ', romaji: 'ue', de: 'oben' }, { ja: 'あおい', romaji: 'aoi', de: 'blau' },
-    ] },
     culture: ['politeness'],
   },
   {
     day: 2, week: 1, minutes: 15,
-    title: 'Bitte und Danke', subtitle: 'お願いします, どうぞ, 大丈夫です',
+    title: 'Bitte und Danke', subtitle: '„Onegaishimasu“, „Dōzo“, „Daijōbu desu“',
     objectives: ['„Bitte“ beim Bitten und „Bitte“ beim Anbieten unterscheiden', 'Ein Angebot freundlich ablehnen', 'Tageszeitgrüße verwenden'],
     items: ['g10', 'g11', 'g09', 'g02', 'g03', 'g06'],
     notes: [
-      { title: 'Zwei Arten von „Bitte“', body: 'お願いします benutzen Sie, wenn Sie etwas möchten. どうぞ sagen Sie (oder hören Sie), wenn jemand etwas anbietet. Im Deutschen ist beides „bitte“, im Japanischen nicht.' },
-      { title: '大丈夫です – das freundliche Nein', body: 'Wer an der Kasse etwas angeboten bekommt, das er nicht braucht, sagt 大丈夫です. Das ist sanfter als いいえ und völlig natürlich.' },
-      { title: 'すみません oder ごめんなさい?', body: 'Gegenüber Fremden und Personal ist すみません fast immer passender. ごめんなさい ist eher persönlich, zum Beispiel unter Bekannten oder gegenüber Kindern.' },
+      { title: 'Zwei Arten von „Bitte“', body: '„Onegaishimasu“ benutzen Sie, wenn Sie etwas möchten. „Dōzo“ sagen Sie (oder hören Sie), wenn jemand etwas anbietet. Im Deutschen ist beides „bitte“, im Japanischen nicht.' },
+      { title: '„Daijōbu desu“ – das freundliche Nein', body: 'Wer an der Kasse etwas angeboten bekommt, das er nicht braucht, sagt „Daijōbu desu“. Das ist sanfter als „Iie“ und völlig natürlich.' },
     ],
     roles: ['Sie', 'Kassierer'],
     dialogue: [['B', '袋はご利用ですか？', 'Fukuro wa goriyō desu ka?', 'Brauchen Sie eine Tüte?'], ['A', 'g09'], ['B', 'はい、どうぞ。', 'Hai, dōzo.', 'Hier, bitte.'], ['A', 'g04']],
-    kana: { script: 'hiragana', chars: ROWS.hKA, words: [
-      { ja: 'かお', romaji: 'kao', de: 'Gesicht' }, { ja: 'あか', romaji: 'aka', de: 'rot' }, { ja: 'ここ', romaji: 'koko', de: 'hier' }, { ja: 'いけ', romaji: 'ike', de: 'Teich' },
-    ] },
   },
   {
     day: 3, week: 1, minutes: 18,
@@ -58,15 +49,11 @@ export const LESSONS: Lesson[] = [
     objectives: ['Sagen, dass Sie nicht verstehen', 'Um Wiederholung, langsames Sprechen oder Aufschreiben bitten', 'Nach Englisch fragen, ohne zu drängen'],
     items: ['g12', 'g13', 'g14', 'g15', 'g16', 'g17', 'g24', 'e10'],
     notes: [
-      { title: 'Nicht verstehen ist normal', body: 'Niemand erwartet, dass Sie alles verstehen. Wichtig ist, freundlich zu signalisieren, was Sie brauchen: noch einmal, langsamer oder aufgeschrieben.' },
-      { title: 'わかりました vs. わかりません', body: 'Beide klingen ähnlich, bedeuten aber das Gegenteil: ‑ました (verstanden) und ‑ません (verstehe nicht). Achten Sie auf das Ende.' },
-      { title: 'Die Strategie', body: '1. すみません、わかりません。 2. もう一度お願いします。 3. ゆっくりお願いします。 4. 書いてもらえますか？ – in dieser Reihenfolge lösen Sie fast jede Situation.' },
+      { title: '„Wakarimashita“ vs. „Wakarimasen“', body: 'Beide klingen ähnlich, bedeuten aber das Gegenteil: „-mashita“ (verstanden) und „-masen“ (verstehe nicht). Achten Sie auf das Ende.' },
+      { title: 'Die Strategie', body: '1. „Sumimasen, wakarimasen.“ 2. „Mō ichido onegaishimasu.“ 3. „Yukkuri onegaishimasu.“ 4. „Kaite moraemasu ka?“ – in dieser Reihenfolge lösen Sie fast jede Situation.' },
     ],
     roles: ['Sie', 'Passant'],
     dialogue: [['B', '駅は、この道をまっすぐ行って右です。', 'Eki wa, kono michi o massugu itte migi desu.', 'Zum Bahnhof geht es diese Straße geradeaus und dann rechts.'], ['A', 'g13'], ['A', 'g15'], ['B', 'まっすぐ、右です。', 'Massugu, migi desu.', 'Geradeaus, rechts.'], ['A', 'g12']],
-    kana: { script: 'hiragana', chars: ROWS.hSA, words: [
-      { ja: 'すし', romaji: 'sushi', de: 'Sushi' }, { ja: 'さけ', romaji: 'sake', de: 'Sake / Lachs' }, { ja: 'かさ', romaji: 'kasa', de: 'Schirm' }, { ja: 'せかい', romaji: 'sekai', de: 'Welt' },
-    ] },
     culture: ['not-understanding'],
   },
   {
@@ -75,14 +62,11 @@ export const LESSONS: Lesson[] = [
     objectives: ['Von 1 bis 10 zählen', 'Die zwei Varianten für 4, 7 und 9 kennen', 'Zahlen beim Hören erkennen'],
     items: ['n01', 'n02', 'n03', 'n04', 'n05', 'n06', 'n07', 'n08', 'n09', 'n10'],
     notes: [
-      { title: 'Zwei Varianten', body: '4 = よん (oder し), 7 = なな (oder しち), 9 = きゅう (oder く). Im Alltag sind よん und なな sicherer. Bei Uhrzeiten gelten feste Formen: 4 Uhr = yoji, 7 Uhr = shichiji, 9 Uhr = kuji.' },
+      { title: 'Zwei Varianten', body: '4 = „Yon“ (oder shi), 7 = „Nana“ (oder shichi), 9 = „Kyū“ (oder ku). Im Alltag sind „Yon“ und „Nana“ sicherer. Bei Uhrzeiten gelten feste Formen: 4 Uhr = yoji, 7 Uhr = shichiji, 9 Uhr = kuji.' },
       { title: 'Größere Zahlen bauen', body: 'Japanisch baut logisch: 11 = 10 + 1 (jūichi), 20 = 2 × 10 (nijū), 35 = 3 × 10 + 5 (sanjūgo).' },
     ],
     roles: ['Sie', 'Bahnpersonal'],
     dialogue: [['A', '京都行きは何番線ですか？', 'Kyōto yuki wa nanbansen desu ka?', 'Welches Gleis nach Kyoto?'], ['B', '七番線です。', 'Nanabansen desu.', 'Gleis 7.'], ['A', '七ですね。ありがとうございます。', 'Nana desu ne. Arigatō gozaimasu.', 'Sieben, richtig? Danke.']],
-    kana: { script: 'hiragana', chars: ROWS.hTA, words: [
-      { ja: 'たこ', romaji: 'tako', de: 'Oktopus' }, { ja: 'くつ', romaji: 'kutsu', de: 'Schuhe' }, { ja: 'した', romaji: 'shita', de: 'unten' }, { ja: 'ちかてつ', romaji: 'chikatetsu', de: 'U-Bahn' },
-    ] },
   },
   {
     day: 5, week: 1, minutes: 18,
@@ -91,46 +75,36 @@ export const LESSONS: Lesson[] = [
     items: ['s01', 'n11', 'n12', 'n13', 'n14', 'n15', 'k13'],
     notes: [
       { title: 'Lautveränderungen', body: '300 = sanbyaku, 600 = roppyaku, 800 = happyaku, 3.000 = sanzen, 8.000 = hassen. Diese Formen hören Sie ständig an der Kasse.' },
-      { title: 'In Zehntausendern denken', body: 'Japanisch hat ein eigenes Wort für 10.000: 万 (man). 20.000 Yen = niman en. Das ist anfangs ungewohnt, aber an der Kasse sehr hilfreich.' },
-      { title: '円 heißt „en“', body: 'Yen wird auf Japanisch en ausgesprochen. Der Betrag steht an fast jeder Kasse auch auf dem Display – nutzen Sie das zum Üben.' },
+      { title: 'In Zehntausendern denken', body: 'Japanisch hat ein eigenes Wort für 10.000: „man“. 20.000 Yen = niman en. Das ist anfangs ungewohnt, aber an der Kasse sehr hilfreich.' },
     ],
     roles: ['Sie', 'Verkäufer'],
     dialogue: [['A', 's01'], ['B', 'n14'], ['A', 'はい、お願いします。', 'Hai, onegaishimasu.', 'Ja, bitte (ich nehme es).']],
-    kana: { script: 'hiragana', chars: ROWS.hNAHA, words: [
-      { ja: 'ねこ', romaji: 'neko', de: 'Katze' }, { ja: 'ひと', romaji: 'hito', de: 'Mensch' }, { ja: 'はし', romaji: 'hashi', de: 'Stäbchen / Brücke' }, { ja: 'ふね', romaji: 'fune', de: 'Schiff' },
-    ] },
     culture: ['payment'],
   },
   {
     day: 6, week: 1, minutes: 15,
     title: 'Höflichkeit im Alltag', subtitle: 'Rituale beim Essen, Eintreten und Vortritt',
-    objectives: ['Die Essensrituale いただきます und ごちそうさまでした verwenden', 'Wissen, welche Service-Sätze keine Antwort brauchen', 'Höflichkeitsstufen grob einordnen'],
+    objectives: ['Die Essensrituale „Itadakimasu“ und „Gochisōsama deshita“ verwenden', 'Wissen, welche Service-Sätze keine Antwort brauchen', 'Höflichkeitsstufen grob einordnen'],
     items: ['g18', 'g19', 'g20', 'g21', 's16', 'g22'],
     notes: [
-      { title: 'Drei Ebenen', body: 'Locker (Freunde), höflich (です/ます – Ihre Standardsprache) und Service-Keigo (vom Personal). Sie müssen Keigo verstehen, aber nicht sprechen.' },
-      { title: 'Sätze ohne Antwort', body: 'いらっしゃいませ und 少々お待ちください brauchen keine Antwort. Ein Nicken ist genug. Das entlastet enorm.' },
+      { title: 'Drei Ebenen', body: 'Locker (Freunde), höflich (desu/masu – Ihre Standardsprache) und Service-Keigo (vom Personal). Sie müssen Keigo verstehen, aber nicht sprechen.' },
+      { title: 'Sätze ohne Antwort', body: '„Irasshaimase“ und „Shōshō omachi kudasai“ brauchen keine Antwort. Ein Nicken ist genug. Das entlastet enorm.' },
     ],
     roles: ['Sie', 'Restaurant'],
     dialogue: [['B', 's16'], ['B', 'お待たせしました。', 'Omatase shimashita.', 'Danke fürs Warten. (Das Essen kommt.)'], ['A', 'g18'], ['A', 'g19'], ['B', 'ありがとうございました！', 'Arigatō gozaimashita!', 'Vielen Dank!']],
-    kana: { script: 'hiragana', chars: ROWS.hMAYA, words: [
-      { ja: 'やま', romaji: 'yama', de: 'Berg' }, { ja: 'ゆき', romaji: 'yuki', de: 'Schnee' }, { ja: 'もの', romaji: 'mono', de: 'Ding' }, { ja: 'むし', romaji: 'mushi', de: 'Insekt' },
-    ] },
     culture: ['politeness', 'tipping'],
   },
   {
     day: 7, week: 1, minutes: 20,
     title: 'Sich vorstellen', subtitle: 'Wiederholung Woche 1 und erste Sätze über sich',
-    objectives: ['Sich in drei Sätzen vorstellen', 'Verstehen, warum „ich“ oft wegfällt', 'Alle Hiragana-Grundzeichen einmal gesehen haben'],
+    objectives: ['Sich in drei Sätzen vorstellen', 'Verstehen, warum „ich“ oft wegfällt'],
     items: ['c01', 'c02', 'c03', 'c04', 'c05', 'c06'],
     notes: [
       { title: 'Japanische Satzstellung', body: 'Das Verb steht am Ende: „Deutschland aus gekommen-bin.“ Das Subjekt „ich“ fällt meist weg, wenn klar ist, wer spricht.' },
-      { title: 'は – das Thema', body: 'は (gesprochen wa) markiert, worüber man spricht: 日本は初めてです – „Was Japan angeht: erstes Mal.“' },
+      { title: '„wa“ – das Thema', body: '„wa“ markiert, worüber man spricht: „Nihon wa hajimete desu“ – „Was Japan angeht: erstes Mal.“' },
     ],
     roles: ['Sie', 'Gastgeber'],
     dialogue: [['B', 'c01'], ['A', 'c01'], ['A', 'c02'], ['A', 'c04'], ['A', 'c03'], ['B', 'こちらこそ、よろしくお願いします。', 'Kochira koso, yoroshiku onegaishimasu.', 'Ganz meinerseits.']],
-    kana: { script: 'hiragana', chars: ROWS.hRAWA, words: [
-      { ja: 'さくら', romaji: 'sakura', de: 'Kirschblüte' }, { ja: 'えき', romaji: 'eki', de: 'Bahnhof' }, { ja: 'わたし', romaji: 'watashi', de: 'ich' }, { ja: 'ほん', romaji: 'hon', de: 'Buch' },
-    ] },
     patterns: ['particles'],
     scenarios: ['family-talk'],
   },
@@ -139,34 +113,27 @@ export const LESSONS: Lesson[] = [
   {
     day: 8, week: 2, minutes: 18,
     title: 'Das hier, bitte', subtitle: 'Bestellen durch Zeigen',
-    objectives: ['Durch Zeigen bestellen', 'これください, これをお願いします und こちらをお願いします unterscheiden', 'Dinge mit ひとつ, ふたつ, みっつ zählen'],
+    objectives: ['Durch Zeigen bestellen', '„Kore kudasai“, „Kore o onegaishimasu“ und „Kochira o onegaishimasu“ unterscheiden', 'Dinge mit „Hitotsu“, „Futatsu“, „Mittsu“ zählen'],
     items: ['k01', 'k02', 's17', 's11', 'r08', 'n16', 'n17', 'n18'],
     notes: [
-      { title: 'Drei Wege, „das hier bitte“ zu sagen', body: 'これください – kurz und direkt, typisch am Tresen. これをお願いします – etwas weicher und überall passend; Ihr Standard. こちらをお願いします – gepflegter, z. B. in besseren Geschäften. Alle drei sind höflich genug; sie sind aber nicht völlig austauschbar im Ton.' },
-      { title: 'これ・それ・あれ', body: 'これ = das hier (bei mir), それ = das da (bei Ihnen), あれ = das dort drüben. In höflicher Form: こちら・そちら・あちら.' },
-      { title: 'Menge vor dem Verb', body: 'これを ふたつ ください – die Zahl steht direkt vor dem Verb, nicht vor dem Ding.' },
+      { title: 'Drei Wege, „das hier bitte“ zu sagen', body: '„Kore kudasai“ – kurz und direkt, typisch am Tresen. „Kore o onegaishimasu“ – etwas weicher und überall passend; Ihr Standard. „Kochira o onegaishimasu“ – gepflegter, z. B. in besseren Geschäften. Alle drei sind höflich genug; sie sind aber nicht völlig austauschbar im Ton.' },
+      { title: '„kore / sore / are“', body: '„kore“ = das hier (bei mir), „sore“ = das da (bei Ihnen), „are“ = das dort drüben. In höflicher Form: „kochira / sochira / achira“.' },
     ],
     roles: ['Sie', 'Verkäuferin'],
     dialogue: [['A', 'これをふたつください。', 'Kore o futatsu kudasai.', 'Davon zwei, bitte.'], ['B', 'ふたつですね。', 'Futatsu desu ne.', 'Zwei, richtig?'], ['A', 'g07'], ['B', '三百円です。', 'Sanbyaku en desu.', '300 Yen.']],
-    kana: { script: 'katakana', chars: ROWS.kAKA, words: [
-      { ja: 'ココア', romaji: 'kokoa', de: 'Kakao' }, { ja: 'ケーキ', romaji: 'kēki', de: 'Kuchen' }, { ja: 'カキ', romaji: 'kaki', de: 'Auster / Kaki' },
-    ] },
     patterns: ['kudasai', 'onegai'],
   },
   {
     day: 9, week: 2, minutes: 18,
     title: 'An der Konbini-Kasse', subtitle: 'Aufwärmen, Stäbchen, hier essen',
-    objectives: ['Die typischen Kassenfragen verstehen', 'Mit はい、お願いします oder 大丈夫です antworten', 'Hier essen oder mitnehmen angeben'],
+    objectives: ['Die typischen Kassenfragen verstehen', 'Mit „Hai, onegaishimasu“ oder „Daijōbu desu“ antworten', 'Hier essen oder mitnehmen angeben'],
     items: ['k03', 'k04', 'k08', 'k09', 'k14', 'f03'],
     notes: [
-      { title: 'Schlüsselwörter statt ganzer Sätze', body: 'Sie müssen nicht jedes Wort verstehen. Achten Sie auf 温め (aufwärmen), 箸 (Stäbchen), 店内 (hier im Laden) und 袋 (Tüte).' },
-      { title: 'Keigo verstehen, einfach antworten', body: 'Das Personal fragt sehr höflich (おつけしますか, お召し上がりですか). Ihre Antwort bleibt einfach: はい、お願いします.' },
+      { title: 'Schlüsselwörter statt ganzer Sätze', body: 'Sie müssen nicht jedes Wort verstehen. Achten Sie auf „atatame“ (aufwärmen), „hashi“ (Stäbchen), „tennai“ (hier im Laden) und „fukuro“ (Tüte).' },
+      { title: 'Keigo verstehen, einfach antworten', body: 'Das Personal fragt sehr höflich (otsuke shimasu ka, omeshiagari desu ka). Ihre Antwort bleibt einfach: „Hai, onegaishimasu“.' },
     ],
     roles: ['Sie', 'Kassierer'],
     dialogue: [['B', 'k03'], ['A', 'k04'], ['B', 'k08'], ['A', 'はい、ふたつお願いします。', 'Hai, futatsu onegaishimasu.', 'Ja, zwei bitte.']],
-    kana: { script: 'katakana', chars: ROWS.kSATA, words: [
-      { ja: 'スーツ', romaji: 'sūtsu', de: 'Anzug' }, { ja: 'タクシー', romaji: 'takushī', de: 'Taxi' }, { ja: 'テスト', romaji: 'tesuto', de: 'Test' },
-    ] },
     culture: ['konbini'],
     scenarios: ['konbini-food'],
   },
@@ -177,13 +144,10 @@ export const LESSONS: Lesson[] = [
     items: ['k05', 'k06', 'k07', 'k10', 'k11', 's14'],
     notes: [
       { title: 'Tüten kosten', body: 'Seit 2020 kosten Plastiktüten in Japan ein paar Yen. Deshalb fragt man Sie fast immer.' },
-      { title: 'Thema mit は', body: '袋は大丈夫です – „Was die Tüte angeht: alles gut.“ So können Sie mit jedem Wort ablehnen: レシートは大丈夫です.' },
+      { title: 'Thema mit „wa“', body: '„Fukuro wa daijōbu desu“ – „Was die Tüte angeht: alles gut.“ So können Sie mit jedem Wort ablehnen: „reshīto wa daijōbu desu“.' },
     ],
     roles: ['Sie', 'Kassiererin'],
     dialogue: [['B', 'k10'], ['A', 'いいえ、大丈夫です。', 'Iie, daijōbu desu.', 'Nein, danke.'], ['B', 'k05'], ['A', 'k07']],
-    kana: { script: 'katakana', chars: ROWS.kNAHA, words: [
-      { ja: 'ホテル', romaji: 'hoteru', de: 'Hotel' }, { ja: 'ナイフ', romaji: 'naifu', de: 'Messer' }, { ja: 'ハート', romaji: 'hāto', de: 'Herz' },
-    ] },
   },
   {
     day: 11, week: 2, minutes: 18,
@@ -191,63 +155,48 @@ export const LESSONS: Lesson[] = [
     objectives: ['Fragen, ob Kartenzahlung möglich ist', 'Die Zahlungsart nennen', 'Mit IC-Karte zahlen'],
     items: ['s02', 's03', 's04', 's05', 's06'],
     notes: [
-      { title: 'で = mit, per', body: 'カードで, 現金で, Suicaで – で gibt das Mittel an. Mit お願いします wird daraus eine vollständige Antwort.' },
+      { title: '„de“ = mit, per', body: '„kādo de“, „genkin de“, „Suica de“ – „de“ gibt das Mittel an. Mit „Onegaishimasu“ wird daraus eine vollständige Antwort.' },
       { title: 'Nicht überall Karte', body: 'In Städten geht Karte fast überall. Kleine Restaurants, Tempel, Märkte und ländliche Gegenden sind oft noch bar. Etwas Bargeld dabeizuhaben ist klug.' },
     ],
     roles: ['Sie', 'Kassierer'],
     dialogue: [['A', 's02'], ['B', 'はい、大丈夫です。', 'Hai, daijōbu desu.', 'Ja, das geht.'], ['B', 's05'], ['A', 's03']],
-    kana: { script: 'katakana', chars: ROWS.kMAYA, words: [
-      { ja: 'メモ', romaji: 'memo', de: 'Notiz' }, { ja: 'ハム', romaji: 'hamu', de: 'Schinken' }, { ja: 'カメラ', romaji: 'kamera', de: 'Kamera' },
-    ] },
     culture: ['payment'],
   },
   {
     day: 12, week: 2, minutes: 18,
     title: 'Wo ist …? Gibt es …?', subtitle: 'Die zwei wichtigsten Fragemuster',
-    objectives: ['Mit 〜はどこですか nach Orten fragen', 'Mit 〜はありますか nach Dingen fragen', 'Japanisch-englische Lehnwörter erkennen'],
+    objectives: ['Mit „… wa doko desu ka“ nach Orten fragen', 'Mit „… wa arimasu ka“ nach Dingen fragen', 'Japanisch-englische Lehnwörter erkennen'],
     items: ['k15', 'k12', 'k16', 'k17', 'd13', 'k18', 'f08'],
     notes: [
-      { title: 'Muster statt Vokabellisten', body: 'Mit [Ding] は どこですか？ und [Ding] は ありますか？ können Sie mit jedem neuen Wort sofort eine Frage bilden.' },
-      { title: 'Lehnwörter', body: 'Viele Wörter kommen aus dem Englischen, klingen aber japanisch: トイレ (toire), コンセント (konsento = Steckdose), Wi-Fi (waifai). Katakana zu lesen lohnt sich deshalb besonders.' },
-      { title: 'Der lange Strich ー', body: 'In Katakana verlängert ー den Vokal davor: コーヒー = kōhī.' },
+      { title: 'Muster statt Vokabellisten', body: 'Mit [Ding] „wa doko desu ka?“ und [Ding] „wa arimasu ka?“ können Sie mit jedem neuen Wort sofort eine Frage bilden.' },
+      { title: 'Lehnwörter', body: 'Viele Wörter kommen aus dem Englischen, klingen aber japanisch: „toire“, „konsento“ (Steckdose), Wi-Fi (waifai).' },
     ],
     roles: ['Sie', 'Personal'],
     dialogue: [['A', 'すみません。', 'Sumimasen.', 'Entschuldigung.'], ['A', 'k15'], ['B', 'あちらの冷蔵庫です。', 'Achira no reizōko desu.', 'Im Kühlschrank dort drüben.'], ['A', 'k12'], ['B', 'はい、どうぞ。奥です。', 'Hai, dōzo. Oku desu.', 'Ja, bitte. Hinten.']],
-    kana: { script: 'katakana', chars: ROWS.kRAWA, words: [
-      { ja: 'トイレ', romaji: 'toire', de: 'Toilette' }, { ja: 'メニュー', romaji: 'menyū', de: 'Speisekarte' }, { ja: 'ワイン', romaji: 'wain', de: 'Wein' },
-    ] },
     patterns: ['doko', 'arimasu'],
   },
   {
     day: 13, week: 2, minutes: 20,
     title: 'Im Geschäft', subtitle: 'Stöbern, anprobieren, sich entscheiden',
-    objectives: ['Freundlich sagen, dass Sie nur schauen', 'Um Erlaubnis bitten mit 〜てもいいですか', 'Nach Größe, Farbe und Geschenkverpackung fragen'],
+    objectives: ['Freundlich sagen, dass Sie nur schauen', 'Um Erlaubnis bitten mit „…-te mo ii desu ka“', 'Nach Größe, Farbe und Geschenkverpackung fragen'],
     items: ['s09', 's07', 's08', 's10', 's13', 's15', 's12'],
     notes: [
-      { title: 'Darf ich …?', body: '〜てもいいですか fragt um Erlaubnis. Lernen Sie die Sätze als Ganzes: 試着してもいいですか？ 写真を撮ってもいいですか？' },
-      { title: 'Laute mit Strichen', body: 'Zwei kleine Striche (゛) machen Laute stimmhaft: か→が, さ→ざ, た→だ, は→ば. Ein Kreis (゜) macht は→ぱ. Das gilt für Hiragana und Katakana.' },
+      { title: 'Darf ich …?', body: '„…-te mo ii desu ka“ fragt um Erlaubnis. Lernen Sie die Sätze als Ganzes: „Shichaku shite mo ii desu ka? Shashin o totte mo ii desu ka?“' },
     ],
     roles: ['Sie', 'Verkäufer'],
     dialogue: [['B', '何かお探しですか？', 'Nanika osagashi desu ka?', 'Suchen Sie etwas?'], ['A', 's09'], ['B', 'ごゆっくりどうぞ。', 'Goyukkuri dōzo.', 'Lassen Sie sich Zeit.'], ['A', 's10'], ['B', 'はい、こちらへどうぞ。', 'Hai, kochira e dōzo.', 'Ja, hier entlang.']],
-    kana: { script: 'hiragana', chars: ROWS.dakuten, words: [
-      { ja: 'ごはん', romaji: 'gohan', de: 'Reis / Mahlzeit' }, { ja: 'ビール', romaji: 'bīru', de: 'Bier' }, { ja: 'パン', romaji: 'pan', de: 'Brot' }, { ja: 'きっぷ', romaji: 'kippu', de: 'Fahrkarte (kleines っ)' },
-    ] },
     patterns: ['temoii'],
   },
   {
     day: 14, week: 2, minutes: 20,
     title: 'Im Café', subtitle: 'Bestellen, Größe, hier oder mitnehmen – und Wiederholung',
-    objectives: ['Einen Kaffee komplett auf Japanisch bestellen', 'Woche 2 in einer Simulation anwenden', 'Katakana-Wörter auf Speisekarten lesen'],
+    objectives: ['Einen Kaffee komplett auf Japanisch bestellen', 'Woche 2 in einer Simulation anwenden'],
     items: ['f01', 'f02', 'f04', 'f05', 'f06', 'f07'],
     notes: [
-      { title: 'Katakana auf der Karte', body: 'Café-Karten sind voller Katakana: コーヒー, カフェラテ, ケーキ, サンド. Wenn Sie Katakana entziffern, können Sie viele Karten schon lesen.' },
-      { title: 'Plätze reservieren', body: 'In vollen Cafés legt man oft zuerst etwas auf einen Platz und bestellt dann. Fragen Sie im Zweifel: この席、空いていますか？' },
+      { title: 'Plätze reservieren', body: 'In vollen Cafés legt man oft zuerst etwas auf einen Platz und bestellt dann. Fragen Sie im Zweifel: „Kono seki, aite imasu ka?“' },
     ],
     roles: ['Sie', 'Barista'],
     dialogue: [['A', 'f01'], ['B', 'サイズはいかがなさいますか？', 'Saizu wa ikaga nasaimasu ka?', 'Welche Größe?'], ['A', 'f02'], ['B', 'k14'], ['A', 'f04']],
-    kana: { script: 'katakana', chars: ['コ', 'ヒ', 'カ', 'フ', 'ラ', 'テ', 'ア', 'イ'], words: [
-      { ja: 'コーヒー', romaji: 'kōhī', de: 'Kaffee' }, { ja: 'カフェラテ', romaji: 'kaferate', de: 'Caffè Latte' }, { ja: 'サンドイッチ', romaji: 'sandoitchi', de: 'Sandwich' }, { ja: 'アイス', romaji: 'aisu', de: 'Eis / eisgekühlt' },
-    ] },
     scenarios: ['coffee', 'konbini-checkout'],
   },
 
@@ -258,7 +207,7 @@ export const LESSONS: Lesson[] = [
     objectives: ['Die Frage nach der Personenzahl beantworten', 'Sagen, ob Sie reserviert haben', 'Mit vollem Restaurant und Wartezeit umgehen'],
     items: ['r01', 'r02', 'y14', 'r03', 'r04', 'r23', 'r24', 'r25', 'r26'],
     notes: [
-      { title: 'Menschen zählen', body: 'Für Personen gibt es eigene Zahlwörter: hitori (1), futari (2), sannin (3), yonin (4), gonin (5). ふたつ wäre „zwei Stück“.' },
+      { title: 'Menschen zählen', body: 'Für Personen gibt es eigene Zahlwörter: hitori (1), futari (2), sannin (3), yonin (4), gonin (5). „Futatsu“ wäre „zwei Stück“.' },
       { title: 'Die Warteliste', body: 'Beliebte Lokale haben am Eingang oft eine Liste oder ein Gerät, in das Sie Namen und Personenzahl eintragen. Man wartet dann draußen in einer Reihe.' },
     ],
     roles: ['Sie', 'Personal'],
@@ -271,8 +220,8 @@ export const LESSONS: Lesson[] = [
     objectives: ['Nach der Karte fragen', 'Um mehr Zeit bitten', 'Mehrere Gerichte durch Zeigen bestellen'],
     items: ['r05', 'r06', 'r12', 'r13', 'r09', 'r10', 'r18'],
     notes: [
-      { title: 'Personal rufen', body: 'すみません！ laut und freundlich ist normal. Viele Tische haben auch eine Klingel.' },
-      { title: 'と – „und“ für Dinge', body: 'これと、これ – と verbindet Nomen. Für Sätze verwendet man andere Wörter.' },
+      { title: 'Personal rufen', body: '„Sumimasen!“ laut und freundlich ist normal. Viele Tische haben auch eine Klingel.' },
+      { title: '„to“ – „und“ für Dinge', body: '„kore to, kore“ – „to“ verbindet Nomen. Für Sätze verwendet man andere Wörter.' },
     ],
     roles: ['Sie', 'Kellnerin'],
     dialogue: [['B', 'r12'], ['A', 'r13'], ['A', 'すみません！', 'Sumimasen!', 'Entschuldigung! (etwas später)'], ['A', 'r09'], ['B', 'かしこまりました。', 'Kashikomarimashita.', 'Sehr wohl.']],
@@ -282,11 +231,11 @@ export const LESSONS: Lesson[] = [
   {
     day: 17, week: 3, minutes: 18,
     title: 'Empfehlungen und Sonderwünsche', subtitle: 'Was ist das? Was empfehlen Sie?',
-    objectives: ['Nach einer Empfehlung fragen', 'Fragen, was etwas ist und ob es scharf ist', 'Sonderwünsche mit 〜にできますか äußern'],
+    objectives: ['Nach einer Empfehlung fragen', 'Fragen, was etwas ist und ob es scharf ist', 'Sonderwünsche mit „… ni dekimasu ka“ äußern'],
     items: ['r07', 'i12', 'r35', 'r21', 'r19', 'r20'],
     notes: [
-      { title: '〜にできますか', body: 'Fragt nach einer Möglichkeit: 大盛りにできますか？ (große Portion möglich?). Später auch: 少なめにできますか？' },
-      { title: 'Der Universal-Ausweg', body: 'Wenn Sie Optionen nicht verstehen, sagen Sie 普通でお願いします oder おすすめでお願いします.' },
+      { title: '„… ni dekimasu ka“', body: 'Fragt nach einer Möglichkeit: „Ōmori ni dekimasu ka?“ (große Portion möglich?). Später auch: „Sukuname ni dekimasu ka?“' },
+      { title: 'Der Universal-Ausweg', body: 'Wenn Sie Optionen nicht verstehen, sagen Sie „Futsū de onegaishimasu“ oder „Osusume de onegaishimasu“.' },
     ],
     roles: ['Sie', 'Koch'],
     dialogue: [['A', 'r07'], ['B', 'こちらの味噌ラーメンが人気です。', 'Kochira no miso rāmen ga ninki desu.', 'Die Miso-Ramen sind beliebt.'], ['A', 'r35'], ['B', 'いいえ、辛くないですよ。', 'Iie, karakunai desu yo.', 'Nein, nicht scharf.'], ['A', 'じゃあ、それをお願いします。', 'Jā, sore o onegaishimasu.', 'Dann bitte das.']],
@@ -295,11 +244,11 @@ export const LESSONS: Lesson[] = [
   {
     day: 18, week: 3, minutes: 15,
     title: 'Getränke', subtitle: 'Wasser, Tee, Bier und Nachschenken',
-    objectives: ['Getränke bestellen', 'Alkoholfreie Alternativen kennen', 'Nachbestellen mit おかわり'],
+    objectives: ['Getränke bestellen', 'Alkoholfreie Alternativen kennen', 'Nachbestellen mit „okawari“'],
     items: ['r11', 'i10', 'i01', 'i02', 'i05', 'i04', 'i06', 'i07'],
     notes: [
-      { title: 'Wasser ist gratis', body: 'Wasser oder Tee gibt es in den meisten Restaurants kostenlos. Das お vor 水 klingt im Restaurant natürlicher.' },
-      { title: 'Erst anstoßen', body: 'In Gruppen wartet man mit dem Trinken, bis alle ihr Getränk haben, und stößt mit 乾杯！ an.' },
+      { title: 'Wasser ist gratis', body: 'Wasser oder Tee gibt es in den meisten Restaurants kostenlos. Das „o“ vor „mizu“ klingt im Restaurant natürlicher.' },
+      { title: 'Erst anstoßen', body: 'In Gruppen wartet man mit dem Trinken, bis alle ihr Getränk haben, und stößt mit „Kanpai!“ an.' },
     ],
     roles: ['Sie', 'Personal'],
     dialogue: [['B', 'i10'], ['A', '生ビールとウーロン茶をお願いします。', 'Nama bīru to ūroncha o onegaishimasu.', 'Ein Bier vom Fass und einen Oolong-Tee, bitte.'], ['A', 'i07'], ['A', 'i06']],
@@ -311,9 +260,9 @@ export const LESSONS: Lesson[] = [
     objectives: ['Eine Allergie klar mitteilen', 'Fragen, ob eine Zutat enthalten ist', 'Vegetarische Ernährung erklären'],
     items: ['r29', 'r30', 'r31', 'r32', 'r33', 'r34', 'r36'],
     notes: [
-      { title: 'Versteckte Zutaten', body: 'Viele Brühen enthalten Fisch (だし). Statt nur „vegetarisch“ zu sagen, fragen Sie konkret: 肉や魚は入っていますか？' },
+      { title: 'Versteckte Zutaten', body: 'Viele Brühen enthalten Fisch (dashi). Statt nur „vegetarisch“ zu sagen, fragen Sie konkret: „Niku ya sakana wa haitte imasu ka?“' },
       { title: 'Schriftlich ist sicherer', body: 'Bei ernsten Allergien zeigen Sie die Phrase zusätzlich im großen „Zeigen“-Modus von TABi oder eine gedruckte Allergiekarte. Sprechen allein reicht nicht.' },
-      { title: '〜抜きで = ohne …', body: 'わさび抜きで, 玉ねぎ抜きで (ohne Zwiebeln) – praktisch für Kinder und Abneigungen.' },
+      { title: '„…-nuki de“ = ohne …', body: '„wasabi nuki de“, „tamanegi nuki de“ (ohne Zwiebeln) – praktisch für Kinder und Abneigungen.' },
     ],
     roles: ['Sie', 'Kellner'],
     dialogue: [['A', 'r30'], ['A', 'r31'], ['B', 'はい、少し入っています。', 'Hai, sukoshi haitte imasu.', 'Ja, ein bisschen.'], ['A', 'じゃあ、ほかのはありますか？', 'Jā, hoka no wa arimasu ka?', 'Gibt es dann etwas anderes?']],
@@ -321,11 +270,11 @@ export const LESSONS: Lesson[] = [
   {
     day: 20, week: 3, minutes: 18,
     title: 'Izakaya-Sprache verstehen', subtitle: 'Otōshi, letzte Bestellung, Salz oder Soße',
-    objectives: ['Typische Izakaya-Sätze verstehen', 'Mit der お通し richtig umgehen', 'Eine Wahl mit 〜でお願いします treffen'],
+    objectives: ['Typische Izakaya-Sätze verstehen', 'Mit der „otōshi“ richtig umgehen', 'Eine Wahl mit „… de onegaishimasu“ treffen'],
     items: ['i03', 'i08', 'i09', 'i14', 'i13', 'r22', 'g22', 'i11'],
     notes: [
-      { title: 'Die お通し', body: 'Das kleine Schälchen am Anfang wird meist berechnet. Es ist eine Art Sitzgebühr und kein Fehler.' },
-      { title: 'Wählen mit で', body: '塩とタレ、どちらにしますか？ – antworten Sie mit [Wahl] でお願いします: 塩でお願いします.' },
+      { title: 'Die „otōshi“', body: 'Das kleine Schälchen am Anfang wird meist berechnet. Es ist eine Art Sitzgebühr und kein Fehler.' },
+      { title: 'Wählen mit „de“', body: '„Shio to tare, dochira ni shimasu ka?“ – antworten Sie mit [Wahl] „de onegaishimasu“: „Shio de onegaishimasu“.' },
     ],
     roles: ['Sie', 'Personal'],
     dialogue: [['B', 'i03'], ['A', 'ありがとうございます。', 'Arigatō gozaimasu.', 'Danke.'], ['A', 'i13'], ['B', 'i14'], ['A', '塩でお願いします。', 'Shio de onegaishimasu.', 'Mit Salz, bitte.']],
@@ -337,7 +286,7 @@ export const LESSONS: Lesson[] = [
     items: ['r14', 'r15', 'r16', 'r17', 'g19', 's02'],
     notes: [
       { title: 'Zahlen an der Kasse', body: 'Meist liegt ein Bon auf dem Tisch. Sie nehmen ihn mit zur Kasse am Ausgang.' },
-      { title: 'Kein Trinkgeld', body: 'Trinkgeld ist in Japan in der Regel nicht üblich. Ein ごちそうさまでした bedeutet viel mehr.' },
+      { title: 'Kein Trinkgeld', body: 'Trinkgeld ist in Japan in der Regel nicht üblich. Ein „Gochisōsama deshita“ bedeutet viel mehr.' },
     ],
     roles: ['Sie', 'Kassierer'],
     dialogue: [['A', 'r14'], ['B', 'r15'], ['B', '三千二百円です。', 'Sanzen nihyaku en desu.', '3.200 Yen.'], ['A', 'g19'], ['B', 'ありがとうございました！', 'Arigatō gozaimashita!', 'Vielen Dank!']],
@@ -352,8 +301,7 @@ export const LESSONS: Lesson[] = [
     objectives: ['Nach Gleis und Bahnsteig fragen', 'Ansagen grob verstehen', 'Ausgänge und Himmelsrichtungen erkennen'],
     items: ['t14', 't07', 't05', 't12', 't13', 'd15'],
     notes: [
-      { title: 'Kanji auf Schildern', body: '駅 (Bahnhof), 出口 (Ausgang), 入口 (Eingang), 乗り換え (Umsteigen), 番線 (Gleis). Sie müssen sie nicht schreiben – nur wiedererkennen.' },
-      { title: '〜行き', body: 'Auf Anzeigetafeln steht die Endstation mit 行き (Richtung). Achten Sie auf Ihre Endstation, nicht nur auf die Linie.' },
+      { title: '„…-yuki“', body: 'Auf Anzeigetafeln steht die Endstation mit „yuki“ (Richtung). Achten Sie auf Ihre Endstation, nicht nur auf die Linie.' },
     ],
     roles: ['Sie', 'Bahnpersonal'],
     dialogue: [['A', 't07'], ['B', '十四番線です。', 'Jūyonbansen desu.', 'Gleis 14.'], ['A', 't05'], ['B', 'はい、行きますよ。', 'Hai, ikimasu yo.', 'Ja, der fährt dorthin.']],
@@ -365,8 +313,8 @@ export const LESSONS: Lesson[] = [
     objectives: ['Eine Fahrkarte am Schalter kaufen', 'Reserviert und unreserviert unterscheiden', 'Nach Kinderpreisen fragen'],
     items: ['t06', 't10', 't09', 't11', 'y11', 's06'],
     notes: [
-      { title: 'Fahrkarten zählen', body: 'Flache Dinge wie Tickets zählt man mit 枚 (mai): ichimai, nimai, sanmai.' },
-      { title: 'Ich möchte …', body: '〜たいです drückt einen Wunsch aus: チャージしたいです. Freundlicher mit offenem Ende: チャージしたいんですが….' },
+      { title: 'Fahrkarten zählen', body: 'Flache Dinge wie Tickets zählt man mit „mai“: ichimai, nimai, sanmai.' },
+      { title: 'Ich möchte …', body: '„…-tai desu“ drückt einen Wunsch aus: „chāji shitai desu“. Freundlicher mit offenem Ende: „chāji shitai n desu ga …“.' },
     ],
     roles: ['Sie', 'Schalter'],
     dialogue: [['A', 't06'], ['B', '指定席と自由席、どちらにしますか？', 'Shiteiseki to jiyūseki, dochira ni shimasu ka?', 'Reserviert oder unreserviert?'], ['A', 't10'], ['A', 'y11']],
@@ -379,8 +327,8 @@ export const LESSONS: Lesson[] = [
     objectives: ['Nach dem Umstieg fragen', 'Ein verlorenes Ticket oder zu weites Fahren melden', 'Fundsachen und Schließfächer erfragen'],
     items: ['t08', 't15', 't16', 'e13', 'e06', 'e12', 't17'],
     notes: [
-      { title: 'Das Personal an der Sperre', body: 'An fast jeder Sperre (改札) gibt es Personal. Für Ticketprobleme ist das die richtige Anlaufstelle.' },
-      { title: 'Vergangenheit mit ‑ました', body: 'なくしました (verloren), 乗り過ごしました (zu weit gefahren), 忘れ物をしました (etwas vergessen) – ‑ました zeigt, dass es schon passiert ist.' },
+      { title: 'Das Personal an der Sperre', body: 'An fast jeder Sperre (kaisatsu) gibt es Personal. Für Ticketprobleme ist das die richtige Anlaufstelle.' },
+      { title: 'Vergangenheit mit „-mashita“', body: '„nakushimashita“ (verloren), „Norisugoshimashita“ (zu weit gefahren), „Wasuremono o shimashita“ (etwas vergessen) – „-mashita“ zeigt, dass es schon passiert ist.' },
     ],
     roles: ['Sie', 'Bahnpersonal'],
     dialogue: [['A', 'すみません。', 'Sumimasen.', 'Entschuldigung.'], ['A', 't15'], ['B', '切符を見せてください。', 'Kippu o misete kudasai.', 'Zeigen Sie mir bitte Ihr Ticket.'], ['A', 'はい、どうぞ。', 'Hai, dōzo.', 'Bitte.']],
@@ -392,8 +340,8 @@ export const LESSONS: Lesson[] = [
     objectives: ['Ihr Ziel nennen', 'Fragen, ob man zu Fuß gehen kann und wie lange es dauert', 'Um Hilfe auf der Karte bitten'],
     items: ['d03', 'd02', 'd12', 'd05', 'd06', 'd14', 'e07'],
     notes: [
-      { title: 'Freundlich einleiten', body: 'Beginnen Sie mit すみません. Viele Menschen helfen gern und gehen manchmal sogar ein Stück mit.' },
-      { title: 'Karte zeigen', body: 'Japanische Adressen sind ohne Karte schwer zu erklären. 地図で教えてもらえますか？ und Handy hinhalten ist oft am schnellsten.' },
+      { title: 'Freundlich einleiten', body: 'Beginnen Sie mit „Sumimasen“. Viele Menschen helfen gern und gehen manchmal sogar ein Stück mit.' },
+      { title: 'Karte zeigen', body: 'Japanische Adressen sind ohne Karte schwer zu erklären. „Chizu de oshiete moraemasu ka?“ und Handy hinhalten ist oft am schnellsten.' },
     ],
     roles: ['Sie', 'Passantin'],
     dialogue: [['A', 'すみません。', 'Sumimasen.', 'Entschuldigung.'], ['A', 'd03'], ['A', 'd05'], ['B', 'はい、十分くらいです。', 'Hai, juppun kurai desu.', 'Ja, etwa zehn Minuten.'], ['A', 'd12']],
@@ -404,8 +352,8 @@ export const LESSONS: Lesson[] = [
     objectives: ['Richtungen hören und verstehen', 'Orientierungspunkte wie Ampel und Ecke erkennen', 'Das Verstandene zur Bestätigung wiederholen'],
     items: ['d07', 'd08', 'd09', 'd10', 'd11', 'd04'],
     notes: [
-      { title: 'Wiederholen mit ね', body: 'Wiederholen Sie das Gehörte mit ね: まっすぐ行って、左ですね。 So merkt Ihr Gegenüber sofort, ob Sie richtig verstanden haben.' },
-      { title: 'Merkhilfe', body: '右 migi = rechts, 左 hidari = links. Zeigen Sie beim Nachfragen in die Richtung – das löst Unsicherheit schnell.' },
+      { title: 'Wiederholen mit „ne“', body: 'Wiederholen Sie das Gehörte mit „ne“: „Massugu itte, hidari desu ne.“ So merkt Ihr Gegenüber sofort, ob Sie richtig verstanden haben.' },
+      { title: 'Merkhilfe', body: '„migi“ = rechts, „hidari“ = links. Zeigen Sie beim Nachfragen in die Richtung – das löst Unsicherheit schnell.' },
     ],
     roles: ['Sie', 'Passant'],
     dialogue: [['B', 'd09'], ['A', '二つ目の信号を左ですね。', 'Futatsume no shingō o hidari desu ne.', 'An der zweiten Ampel links, richtig?'], ['B', 'そうです。', 'Sō desu.', 'Genau.'], ['A', 'ありがとうございます。', 'Arigatō gozaimasu.', 'Vielen Dank.']],
@@ -417,7 +365,7 @@ export const LESSONS: Lesson[] = [
     objectives: ['Ein Ziel nennen', 'Den Fahrer bitten, zu halten oder den Kofferraum zu öffnen', 'Ein Taxi rufen lassen'],
     items: ['t18', 't01', 't02', 't03', 't04', 't19', 'h12'],
     notes: [
-      { title: '[Ziel] まで', body: 'まで heißt „bis“. 東京駅までお願いします ist der Standardsatz im Taxi.' },
+      { title: '[Ziel] „made“', body: '„made“ heißt „bis“. „Tōkyō eki made onegaishimasu“ ist der Standardsatz im Taxi.' },
       { title: 'Die Tür', body: 'Die hintere Tür öffnet und schließt der Fahrer automatisch. Bitte nicht selbst zuschlagen.' },
     ],
     roles: ['Sie', 'Fahrer'],
@@ -446,8 +394,8 @@ export const LESSONS: Lesson[] = [
     objectives: ['Einchecken und die Reservierung nennen', 'Die Pass-Frage verstehen', 'Nach Check-out und Frühstück fragen'],
     items: ['h01', 'h02', 'h03', 'h11', 'h04', 'h06'],
     notes: [
-      { title: 'Ihr Name in Katakana', body: 'Ausländische Namen werden in Katakana geschrieben, z. B. Schmidt = シュミット. Es lohnt sich, die Schreibung des eigenen Namens zu kennen.' },
-      { title: 'Stockwerke', body: 'In Japan ist 1階 das Erdgeschoss. Das Zimmer im 3階 ist also nach deutscher Zählung im 2. Stock.' },
+      { title: 'Ihr Name auf Japanisch', body: 'Ausländische Namen werden japanisch ausgesprochen: Schmidt wird zu „Shumitto“. Rechnen Sie damit, wenn Sie aufgerufen werden.' },
+      { title: 'Stockwerke', body: 'In Japan ist „ikkai“ das Erdgeschoss. Das Zimmer im „sangai“ ist also nach deutscher Zählung im 2. Stock.' },
     ],
     roles: ['Sie', 'Rezeption'],
     dialogue: [['A', 'h01'], ['B', 'お名前をお願いします。', 'Onamae o onegaishimasu.', 'Ihren Namen, bitte.'], ['A', 'h02'], ['B', 'h03'], ['A', 'はい、どうぞ。', 'Hai, dōzo.', 'Ja, bitte.'], ['B', 'h11']],
@@ -458,8 +406,8 @@ export const LESSONS: Lesson[] = [
     objectives: ['Gepäck aufbewahren lassen', 'Um zusätzliche Dinge bitten', 'Ein Problem im Zimmer melden'],
     items: ['h05', 'h07', 'h08', 'h09', 'h10', 'h17', 'h16'],
     notes: [
-      { title: 'Könnten Sie …?', body: '〜てもらえますか ist die höfliche Bitte um eine Handlung: 預かってもらえますか？ – genau richtig für Reisende.' },
-      { title: 'Probleme benennen', body: '[Gerät] が つきません – „geht nicht an“. エアコン (Klimaanlage), 電気 (Licht), テレビ (Fernseher).' },
+      { title: 'Könnten Sie …?', body: '„…-te moraemasu ka“ ist die höfliche Bitte um eine Handlung: „azukatte moraemasu ka?“ – genau richtig für Reisende.' },
+      { title: 'Probleme benennen', body: '[Gerät] „ga tsukimasen“ – „geht nicht an“. „eakon“ (Klimaanlage), „denki“ (Licht), „terebi“ (Fernseher).' },
     ],
     roles: ['Sie', 'Rezeption'],
     dialogue: [['A', 'h05'], ['B', 'はい、お預かりします。', 'Hai, oazukari shimasu.', 'Ja, wir bewahren es auf.'], ['A', 'h08'], ['B', 'すぐにお持ちします。', 'Sugu ni omochi shimasu.', 'Ich bringe es sofort.']],
@@ -472,7 +420,7 @@ export const LESSONS: Lesson[] = [
     items: ['h13', 'h14', 'h15', 'g20', 'c11', 'g02'],
     notes: [
       { title: 'Feste Zeiten', body: 'Abendessen und Frühstück gibt es im Ryokan meist zu festen Zeiten. Pünktlich zu sein wird geschätzt.' },
-      { title: 'Uhrzeiten', body: '〜時 (ji) = Uhr: rokuji (6), shichiji (7), hachiji (8). Halb = 半 (han): shichiji han = 7:30.' },
+      { title: 'Uhrzeiten', body: '„ji“ = Uhr: rokuji (6), shichiji (7), hachiji (8). Halb = „han“: shichiji han = 7:30.' },
     ],
     roles: ['Sie', 'Gastgeberin'],
     dialogue: [['B', 'h13'], ['A', 'h14'], ['B', 'かしこまりました。', 'Kashikomarimashita.', 'Sehr wohl.'], ['A', 'c11']],
@@ -485,8 +433,8 @@ export const LESSONS: Lesson[] = [
     objectives: ['Den richtigen Eingang finden', 'Nach Handtüchern, Zeiten und Shampoo fragen', 'Höflich nach Tattoo-Regeln und privaten Bädern fragen'],
     items: ['o02', 'o03', 'o04', 'o06', 'o07', 'o08', 'o01', 'o05'],
     notes: [
-      { title: '男 und 女', body: '男 (Mann) und 女 (Frau) sind die zwei wichtigsten Kanji im Onsen. Farben der Vorhänge sind ein Hinweis, aber keine verlässliche Regel.' },
-      { title: 'Indirektes Nein', body: 'Ein Nein wird oft umschrieben: ご遠慮ください (bitte sehen Sie davon ab) oder ちょっと…. Fragen Sie dann nach einer Alternative.' },
+      { title: 'Männer- und Frauenbad', body: '男 (otoko, Männer) und 女 (onna, Frauen) stehen am Onsen-Eingang oft nur als Schriftzeichen – diese zwei lohnt es sich zu erkennen. Farben der Vorhänge sind ein Hinweis, aber keine verlässliche Regel.' },
+      { title: 'Indirektes Nein', body: 'Ein Nein wird oft umschrieben: „goenryo kudasai“ (bitte sehen Sie davon ab) oder „chotto …“. Fragen Sie dann nach einer Alternative.' },
     ],
     roles: ['Sie', 'Rezeption'],
     dialogue: [['A', 'o06'], ['B', '夜十二時までです。', 'Yoru jūniji made desu.', 'Bis 12 Uhr nachts.'], ['A', 'o01'], ['B', 'シールで隠せば大丈夫です。', 'Shīru de kakuseba daijōbu desu.', 'Mit Abdeckpflaster ist es okay.']],
@@ -499,8 +447,8 @@ export const LESSONS: Lesson[] = [
     objectives: ['Fragen, ob Kinder willkommen sind', 'Nach Kinderstuhl, Kindermenü und Geschirr fragen', 'Eine kleinere Portion bestellen'],
     items: ['y07', 'y01', 'y02', 'y03', 'y04', 'r28', 'r27', 'r36'],
     notes: [
-      { title: 'お子様', body: 'お子様 ist die höfliche Form von 子ども. Auf Speisekarten und vom Personal hören Sie fast immer お子様.' },
-      { title: '少なめ', body: '少なめにできますか？ ist die natürlichste Art, nach einer kleineren Portion zu fragen.' },
+      { title: '„okosama“', body: '„okosama“ ist die höfliche Form von „kodomo“. Auf Speisekarten und vom Personal hören Sie fast immer „okosama“.' },
+      { title: '„sukuname“', body: '„Sukuname ni dekimasu ka?“ ist die natürlichste Art, nach einer kleineren Portion zu fragen.' },
     ],
     roles: ['Sie', 'Personal'],
     dialogue: [['A', 'y07'], ['B', 'はい、どうぞ。', 'Hai, dōzo.', 'Ja, gern.'], ['A', 'y01'], ['B', 'はい、お持ちします。', 'Hai, omochi shimasu.', 'Ja, ich bringe einen.'], ['A', 'y02']],
@@ -513,8 +461,8 @@ export const LESSONS: Lesson[] = [
     objectives: ['Nach Wickelplatz und Stillraum fragen', 'Mit Kinderwagen zurechtkommen', 'Um heißes Wasser bitten'],
     items: ['y05', 'y06', 'y08', 'y09', 'd01', 'y18', 'y16'],
     notes: [
-      { title: 'Babyräume', body: 'Kaufhäuser und große Bahnhöfe haben oft ausgezeichnete Babyräume (ベビールーム) mit Wickeltisch, Stillraum und heißem Wasser.' },
-      { title: 'お湯 und 水', body: 'Japanisch hat zwei Wörter: 水 (mizu) für kaltes und お湯 (oyu) für heißes Wasser.' },
+      { title: 'Babyräume', body: 'Kaufhäuser und große Bahnhöfe haben oft ausgezeichnete Babyräume (bebī rūmu) mit Wickeltisch, Stillraum und heißem Wasser.' },
+      { title: '„oyu“ und „mizu“', body: 'Japanisch hat zwei Wörter: „mizu“ für kaltes und „oyu“ für heißes Wasser.' },
     ],
     roles: ['Sie', 'Information'],
     dialogue: [['A', 'y05'], ['B', '三階のベビールームにあります。', 'Sangai no bebī rūmu ni arimasu.', 'Im Babyraum im 3. Stock.'], ['A', 'y09'], ['B', 'あちらの奥にあります。', 'Achira no oku ni arimasu.', 'Dort hinten.']],
@@ -526,8 +474,8 @@ export const LESSONS: Lesson[] = [
     objectives: ['Über Ihre Familie sprechen', 'Fragen nach dem Alter der Kinder beantworten', 'Hilfe holen, wenn es einem Kind nicht gut geht'],
     items: ['y12', 'y13', 'c07', 'y17', 'y15', 'y10', 'e14'],
     notes: [
-      { title: 'います und あります', body: 'Für Menschen und Tiere: います (子どもが二人います). Für Dinge: あります.' },
-      { title: 'Alter', body: '〜歳 (sai): sansai, gosai. Ausnahmen: issai (1), hassai (8), jussai (10).' },
+      { title: '„imasu“ und „arimasu“', body: 'Für Menschen und Tiere: „imasu“ (Kodomo ga futari imasu). Für Dinge: „arimasu“.' },
+      { title: 'Alter', body: '„sai“: sansai, gosai. Ausnahmen: issai (1), hassai (8), jussai (10).' },
     ],
     roles: ['Sie', 'Gastgeberin'],
     dialogue: [['B', 'y12'], ['A', 'y13'], ['B', 'かわいいですね。', 'Kawaii desu ne.', 'Wie süß.'], ['A', 'c07']],
@@ -542,18 +490,18 @@ export const LESSONS: Lesson[] = [
     items: ['e01', 'e02', 'e03', 'e04', 'e05', 'e08', 'e09', 'e11', 'e15'],
     notes: [
       { title: 'Notrufnummern', body: '119 = Rettungsdienst und Feuerwehr, 110 = Polizei. Speichern Sie diese Nummern vor der Reise.' },
-      { title: 'Zeigen hilft', body: 'ここが痛いです mit Zeigen auf die Stelle ist oft genauer als jedes Wort.' },
+      { title: 'Zeigen hilft', body: '„Koko ga itai desu“ mit Zeigen auf die Stelle ist oft genauer als jedes Wort.' },
     ],
     roles: ['Sie', 'Rezeption'],
     dialogue: [['A', 'e08'], ['B', '大丈夫ですか？', 'Daijōbu desu ka?', 'Alles in Ordnung?'], ['A', 'e11'], ['A', 'e04'], ['B', '近くにクリニックがあります。', 'Chikaku ni kurinikku ga arimasu.', 'In der Nähe gibt es eine Klinik.']],
   },
   {
     day: 37, week: 6, minutes: 20,
-    title: 'Simulation: Restaurant', subtitle: 'Vom Eingang bis zum ごちそうさまでした',
+    title: 'Simulation: Restaurant', subtitle: 'Vom Eingang bis zum „Gochisōsama deshita“',
     objectives: ['Einen Restaurantbesuch frei durchspielen', 'Unerwartete Fragen des Personals verstehen', 'Mit Kindern im Restaurant souverän sein'],
     items: ['r01', 'y14', 'r12', 'r09', 'r11', 'r14', 'g19'],
     notes: [
-      { title: 'Ohne Netz und doppelten Boden', body: 'Spielen Sie heute die Simulationen, ohne vorher die Phrasen anzusehen. Fehler sind hier ausdrücklich erwünscht.' },
+      { title: 'Kurz reicht', body: 'Zeigen plus „Kore, onegaishimasu“ funktioniert in fast jedem Restaurant. Ganze Sätze sind nett, aber nicht nötig.' },
     ],
     roles: ['Sie', 'Personal'],
     dialogue: [['B', 'r01'], ['A', 'y14'], ['B', 'r12'], ['A', 'r09'], ['B', 'かしこまりました。', 'Kashikomarimashita.', 'Sehr wohl.']],
@@ -565,7 +513,7 @@ export const LESSONS: Lesson[] = [
     objectives: ['Konbini-Fragen spontan beantworten', 'Einen Einkauf mit Geschenkverpackung abschließen', 'Bezahlarten souverän nennen'],
     items: ['k03', 'k05', 'k10', 'k14', 's05', 's01', 's13'],
     notes: [
-      { title: 'Zwei Antworten für fast alles', body: 'はい、お願いします und 大丈夫です decken die meisten Kassenfragen ab. Achten Sie heute besonders auf die Schlüsselwörter.' },
+      { title: 'Zwei Antworten für fast alles', body: '„Hai, onegaishimasu“ und „Daijōbu desu“ decken die meisten Kassenfragen ab. Achten Sie heute besonders auf die Schlüsselwörter.' },
     ],
     roles: ['Sie', 'Kassierer'],
     dialogue: [['B', 'k10'], ['A', 'いいえ、大丈夫です。', 'Iie, daijōbu desu.', 'Nein, danke.'], ['B', 'k03'], ['A', 'k04'], ['B', 'k05'], ['A', 'k07']],
@@ -577,7 +525,7 @@ export const LESSONS: Lesson[] = [
     objectives: ['Eine Fahrkarte mit Rückfragen kaufen', 'Eine Wegbeschreibung verstehen und bestätigen', 'Taxi-Fahrt vom Einsteigen bis zum Bezahlen'],
     items: ['t06', 't07', 'd03', 'd09', 't18', 't01', 'd06'],
     notes: [
-      { title: 'Rückfragen sind Teil des Gesprächs', body: 'Auch Muttersprachler fragen nach. Wenn das Personal eine unerwartete Frage stellt (Fenster oder Gang?), ist ゆっくりお願いします Ihr bester Freund.' },
+      { title: 'Rückfragen sind Teil des Gesprächs', body: 'Auch Muttersprachler fragen nach. Wenn das Personal eine unerwartete Frage stellt (Fenster oder Gang?), ist „Yukkuri onegaishimasu“ Ihr bester Freund.' },
     ],
     roles: ['Sie', 'Fahrer'],
     dialogue: [['B', 't18'], ['A', 't01'], ['B', '八条口でいいですか？', 'Hachijōguchi de ii desu ka?', 'Ist der Hachijō-Ausgang in Ordnung?'], ['A', 'すみません、ゆっくりお願いします。', 'Sumimasen, yukkuri onegaishimasu.', 'Entschuldigung, langsam bitte.']],
@@ -589,7 +537,7 @@ export const LESSONS: Lesson[] = [
     objectives: ['Einen Ryokan-Check-in frei durchspielen', 'Ein indirektes Nein erkennen und eine Alternative finden', 'Bitten an der Rezeption formulieren'],
     items: ['h01', 'h02', 'h13', 'h05', 'o01', 'o05', 'h08'],
     notes: [
-      { title: 'Indirekte Antworten', body: 'Wenn Sie 申し訳ございません oder ちょっと… hören, ist das meist ein höfliches Nein. Fragen Sie dann nach einer Alternative.' },
+      { title: 'Indirekte Antworten', body: 'Wenn Sie „mōshiwakegozaimasen“ oder „chotto …“ hören, ist das meist ein höfliches Nein. Fragen Sie dann nach einer Alternative.' },
     ],
     roles: ['Sie', 'Rezeption'],
     dialogue: [['A', 'o01'], ['B', '申し訳ございません、大浴場はちょっと…', 'Mōshiwake gozaimasen, daiyokujō wa chotto…', 'Es tut mir sehr leid, das große Bad ist leider …'], ['A', 'o05'], ['B', 'はい、予約制です。', 'Hai, yoyakusei desu.', 'Ja, mit Reservierung.']],
@@ -601,8 +549,8 @@ export const LESSONS: Lesson[] = [
     objectives: ['Auf Smalltalk-Fragen spontan antworten', 'Fotos erbitten und um Erlaubnis fragen', 'Ein Missverständnis freundlich klären'],
     items: ['c08', 'c09', 'c10', 'c12', 'c13', 'g23', 'g16'],
     notes: [
-      { title: 'Kurz ist natürlich', body: 'Auf Japanisch sind kurze Antworten wie 二週間です oder ドイツです völlig natürlich. Sie müssen keine langen Sätze bauen.' },
-      { title: 'Komplimente annehmen', body: 'Auf 日本語、上手ですね antwortet man bescheiden: いえいえ、まだまだです (Ach was, noch lange nicht).' },
+      { title: 'Kurz ist natürlich', body: 'Auf Japanisch sind kurze Antworten wie „Nishūkan desu“ oder „Doitsu desu“ völlig natürlich. Sie müssen keine langen Sätze bauen.' },
+      { title: 'Komplimente annehmen', body: 'Auf „Nihongo, jōzu desu ne“ antwortet man bescheiden: „Ie ie, madamada desu“ (Ach was, noch lange nicht).' },
     ],
     roles: ['Sie', 'Gesprächspartnerin'],
     dialogue: [['B', 'どのくらい日本にいますか？', 'Dono kurai Nihon ni imasu ka?', 'Wie lange sind Sie in Japan?'], ['A', 'c08'], ['B', '日本はどうですか？', 'Nihon wa dō desu ka?', 'Wie gefällt Ihnen Japan?'], ['A', 'c09'], ['B', '日本語、上手ですね。', 'Nihongo, jōzu desu ne.', 'Ihr Japanisch ist gut!'], ['A', 'いえいえ、まだまだです。', 'Ie ie, madamada desu.', 'Ach was, noch lange nicht.']],
@@ -615,7 +563,6 @@ export const LESSONS: Lesson[] = [
     items: ['g13', 'k02', 'r14', 'd01', 's02', 't01', 'h01', 'y01', 'e01', 'k05'],
     notes: [
       { title: 'So funktioniert der Test', body: 'Der Abschlusstest mischt Hörverstehen, passende Antworten und Situationsfragen aus allen sechs Wochen. Am Ende sehen Sie, welche Bereiche Sie vor der Reise noch einmal wiederholen sollten.' },
-      { title: 'Danach', body: 'TABi bleibt Ihr Begleiter: Das Phrasenbuch funktioniert offline, und die Wiederholungen laufen weiter.' },
     ],
     roles: ['Sie', 'Personal'],
     dialogue: [['B', 'g22'], ['B', 'k05'], ['A', 'g09'], ['A', 'g04']],

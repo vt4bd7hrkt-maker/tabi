@@ -40,7 +40,7 @@ async function answerQuiz(page, pick = 0) {
   let n = 0
   while (n++ < 30) {
     const auswerten = page.getByRole('button', { name: /^Auswerten/ })
-    const choice = page.locator('button.min-h-14:not([disabled])').nth(pick)
+    const choice = page.locator('button[data-choice]:not([disabled])').nth(pick)
     await choice.click()
     const last = await auswerten.count()
     if (last) {
@@ -78,13 +78,14 @@ page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 
 console.log('Onboarding')
 await page.goto(BASE)
-await page.getByRole('button', { name: 'Kurs beginnen' }).waitFor()
+await page.getByRole('button', { name: /Los geht/ }).waitFor()
+ok((await page.getByText(/Punkte|Herzen/).count()) === 0, 'Onboarding ohne Fülltext')
 await noOverflow(page, 'Onboarding')
 await shot(page, '01-onboarding')
-await page.getByRole('button', { name: 'Kurs beginnen' }).click()
-await page.getByText('Heutige Lektion').waitFor()
+await page.getByRole('button', { name: /Los geht/ }).click()
+await page.getByText('Erste Lektion starten').waitFor()
 ok(await page.getByText('Erste Worte').isVisible(), 'Heute zeigt Lektion 1')
-ok(await page.getByText('Schnellzugriff').isVisible(), 'Schnellzugriff sichtbar')
+ok(await page.getByText('schnell gebraucht').isVisible(), 'Schnellzugriff sichtbar')
 await noOverflow(page, 'Heute')
 await shot(page, '02-today')
 
@@ -92,9 +93,9 @@ console.log('Navigation')
 for (const [label, heading] of [
   ['Lernen', 'Lernen'],
   ['Üben', 'Üben'],
-  ['Phrasen', 'Phrasenbuch'],
-  ['Fortschritt', 'Fortschritt'],
-  ['Heute', 'Heutige Lektion'],
+  ['Sätze', 'Sätze'],
+  ['Stand', 'Stand'],
+  ['Heute', 'Erste Lektion starten'],
 ]) {
   await page.getByRole('navigation').getByText(label, { exact: true }).click()
   await page.getByText(heading).first().waitFor()
@@ -109,10 +110,6 @@ await noOverflow(page, 'Einstellungen')
 console.log('Lektion 1 komplett')
 await page.goto(BASE + '#/lesson/1')
 await page.getByRole('button', { name: /Los geht/ }).click()
-// Kana step
-await page.getByRole('button', { name: /Zeichen üben/ }).click()
-await answerQuiz(page, 0)
-await page.getByRole('button', { name: /^Weiter/ }).click()
 // Phrases step: play audio (no Japanese voice in headless → message expected)
 await page.getByRole('button', { name: 'Anhören' }).first().click()
 await page.waitForTimeout(1800)
@@ -122,7 +119,7 @@ await page.getByRole('button', { name: 'Merken' }).first().click()
 ok(await page.getByRole('button', { name: 'Gemerkt' }).first().isVisible(), 'Merken funktioniert')
 await noOverflow(page, 'Lektion Ausdrücke')
 await shot(page, '03-lesson-phrases')
-await page.getByRole('button', { name: /Weiter zum Hören/ }).click()
+await page.getByRole('button', { name: /^Weiter/ }).click()
 await answerQuiz(page, 0)
 await page.getByRole('button', { name: /^Weiter/ }).click()
 // Recall
@@ -132,12 +129,12 @@ while ((await page.getByRole('button', { name: 'Aufdecken' }).count()) && guard+
   await page.getByRole('button', { name: guard % 3 === 0 ? 'Nicht gewusst' : 'Wusste ich' }).click()
 }
 await shot(page, '04-recall-done')
-await page.getByRole('button', { name: /Weiter zum Dialog/ }).click()
+await page.getByRole('button', { name: /^Weiter/ }).click()
 await page.getByRole('button', { name: /Deutsch zeigen/ }).click()
 ok(await page.getByText('Bitte schön. (reicht Ihnen Tee)').isVisible(), 'Dialog-Übersetzung einblendbar')
 await noOverflow(page, 'Dialog')
 await shot(page, '05-dialogue')
-await page.getByRole('button', { name: /Zur Wiederholung/ }).click()
+await page.getByRole('button', { name: /^Weiter/ }).click()
 await answerQuiz(page, 1)
 await page.getByRole('button', { name: /^Weiter/ }).click()
 await page.getByRole('button', { name: 'Lektion abschließen' }).click()
@@ -150,6 +147,7 @@ await page.getByText('Lektionen', { exact: true }).waitFor()
 const tile = await page.getByLabel('Tag 1, abgeschlossen').count()
 ok(tile === 1, 'Abgeschlossene Lektion bleibt nach Reload erhalten')
 await page.goto(BASE + '#/today')
+await page.getByText('Weiterlernen').waitFor()
 ok(await page.getByText('Bitte und Danke').isVisible(), 'Heute zeigt jetzt Lektion 2')
 await shot(page, '06-progress')
 
@@ -196,7 +194,7 @@ while (guard++ < 30) {
     continue
   }
   // first enabled option
-  await page.locator('button.min-h-14:not([disabled])').first().click()
+  await page.locator('button[data-choice]:not([disabled])').first().click()
 }
 ok(await page.getByText('Gespräch beendet').isVisible(), 'Ramen-Simulation bis zum Ende spielbar')
 await noOverflow(page, 'Simulation')
@@ -208,22 +206,19 @@ console.log('Alle Simulationen laden')
 for (const id of ['restaurant-order', 'izakaya', 'pay-restaurant', 'konbini-food', 'konbini-checkout', 'shopping', 'train-ticket', 'directions', 'ryokan-checkin', 'onsen', 'coffee', 'lost-item', 'family-talk', 'misunderstanding', 'taxi', 'family-restaurant']) {
   await page.goto(BASE + `#/practice/scenario/${id}`)
   await page.getByRole('button', { name: 'Simulation starten' }).click()
-  const hasOptions = (await page.locator('button.min-h-14').count()) > 0
+  const hasOptions = (await page.locator('button[data-choice]').count()) > 0
   ok(hasOptions, `Simulation ${id} startet mit Antwortoptionen`)
 }
 
-console.log('Hören, Sprechen, Kana')
+console.log('Hören, Sprechen')
 await page.goto(BASE + '#/practice/listening/2')
-await page.locator('button.min-h-14').first().waitFor()
+await page.locator('button[data-choice]').first().waitFor()
 ok(true, 'Hörtraining Stufe 2 lädt')
 await page.goto(BASE + '#/practice/speaking')
 await page.getByText('Sagen Sie auf Japanisch:').waitFor()
 await page.getByRole('button', { name: /aufdecken/ }).click()
 await page.getByRole('button', { name: 'Konnte ich' }).click()
 ok(await page.getByText(/^2 \/ \d+$/).isVisible(), 'Sprechen: Selbstbewertung führt weiter')
-await page.goto(BASE + '#/practice/kana/katakana')
-await page.locator('button.min-h-14').first().waitFor()
-ok(true, 'Kana-Training lädt')
 
 console.log('Alle 42 Lektionen öffnen')
 for (let d = 1; d <= 42; d++) {
@@ -238,7 +233,7 @@ await page.getByText('20 gemischte Fragen').waitFor()
 ok(true, 'Abschlusstest erreichbar')
 
 console.log('Leitfäden')
-for (const t of ['patterns', 'pronunciation', 'kana', 'culture']) {
+for (const t of ['patterns', 'pronunciation', 'culture']) {
   await page.goto(BASE + `#/guide/${t}`)
   await page.locator('h1').waitFor()
   await noOverflow(page, `Leitfaden ${t}`)
@@ -249,11 +244,18 @@ ok(await page.locator('#temoii').isVisible(), 'Leitfaden-Anker')
 
 console.log('Einstellungen')
 await page.goto(BASE + '#/settings')
-await page.getByRole('switch', { name: 'Romaji anzeigen' }).click()
 await page.goto(BASE + '#/phrases')
-ok((await page.getByText('Kore o onegaishimasu.').count()) === 0, 'Romaji ausblendbar')
+ok((await page.getByText('Kore o onegaishimasu.').count()) > 0, 'Umschrift sichtbar')
+ok((await page.getByText('これをお願いします。').count()) > 0, 'Japanische Schrift zusätzlich sichtbar')
 await page.goto(BASE + '#/settings')
-await page.getByRole('switch', { name: 'Romaji anzeigen' }).click()
+await page.getByRole('switch', { name: 'Japanische Schrift zusätzlich zeigen' }).click()
+await page.goto(BASE + '#/phrases')
+ok((await page.getByText('これをお願いします。').count()) === 0, 'Japanische Schrift ausblendbar')
+ok((await page.getByText('Kore o onegaishimasu.').count()) > 0, 'Umschrift bleibt')
+await page.goto(BASE + '#/settings')
+await page.getByRole('switch', { name: 'Japanische Schrift zusätzlich zeigen' }).click()
+await page.getByRole('button', { name: /Audio neu starten/ }).click()
+ok(true, 'Audio-Neustart-Knopf vorhanden')
 await page.getByRole('button', { name: 'Sehr groß' }).click()
 const fs1 = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)
 ok(fs1 === '20px', `Schriftgröße änderbar (${fs1})`)
@@ -272,9 +274,9 @@ ok(exported.state?.completed?.['1'] && exported.state.favorites.length === 2, 'E
 await page.getByRole('button', { name: 'Zurücksetzen' }).click()
 await page.getByRole('dialog').locator('input').fill('LÖSCHEN')
 await page.getByRole('button', { name: 'Endgültig löschen' }).click()
-await page.getByRole('button', { name: 'Kurs beginnen' }).waitFor()
+await page.getByRole('button', { name: /Los geht/ }).waitFor()
 ok(true, 'Zurücksetzen mit Bestätigung führt zum Start')
-await page.getByRole('button', { name: 'Kurs beginnen' }).click()
+await page.getByRole('button', { name: /Los geht/ }).click()
 await page.goto(BASE + '#/settings')
 await page.locator('input[type=file]').setInputFiles(exportPath)
 await page.getByText('Import erfolgreich').waitFor()
@@ -296,7 +298,7 @@ await page.evaluate(async () => {
 await page.waitForTimeout(1500)
 await ctx.setOffline(true)
 await page.reload()
-await page.getByText('Heutige Lektion').waitFor({ timeout: 8000 })
+await page.getByText('Weiterlernen').waitFor({ timeout: 8000 })
 ok(true, 'App lädt offline aus dem Service-Worker-Cache')
 ok(await page.getByText('Offline', { exact: true }).isVisible(), 'Offline-Hinweis sichtbar')
 await page.goto(BASE + '#/lesson/20')
@@ -308,7 +310,7 @@ ok((await page.getByText('Wasser, bitte.').count()) > 0, 'Phrasenbuch-Suche offl
 const fontsOk = await page.evaluate(async () => {
   const urls = []
   for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) urls.push(r.url)
-  return ['newsreader-latin-wght-normal', 'newsreader-latin-ext-wght-italic', 'inter-latin-wght-normal'].every((f) => urls.some((u) => u.includes(f)))
+  return ['space-grotesk-latin-ext-wght-normal', 'dm-mono-latin-400-normal', 'inter-latin-ext-wght-normal'].every((f) => urls.some((u) => u.includes(f)))
 })
 ok(fontsOk, 'Schriften (inkl. Latin-Ext für ō) im Offline-Cache')
 await ctx.setOffline(false)
@@ -323,7 +325,7 @@ for (const [w, h, name] of [
   const c = await browser.newContext({ viewport: { width: w, height: h } })
   const p = await c.newPage()
   await p.goto(BASE)
-  await p.getByRole('button', { name: 'Kurs beginnen' }).click()
+  await p.getByRole('button', { name: /Los geht/ }).click()
   for (const route of ['#/today', '#/learn', '#/lesson/15', '#/practice', '#/practice/scenario/train-ticket', '#/phrases', '#/progress', '#/settings']) {
     await p.goto(BASE + route)
     await p.waitForTimeout(150)
@@ -333,7 +335,7 @@ for (const [w, h, name] of [
   await shot(p, `11-${name}-today`)
   await p.goto(BASE + '#/lesson/15')
   await p.getByRole('button', { name: /Los geht/ }).click()
-  await p.getByText('Ausdrücke', { exact: true }).click()
+  await p.getByText('Sätze', { exact: true }).first().click()
   await shot(p, `12-${name}-lesson`)
   // tap targets in nav
   const small = await p.evaluate(() => [...document.querySelectorAll('nav a')].filter((a) => a.getBoundingClientRect().height < 44).length)

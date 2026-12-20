@@ -1,12 +1,13 @@
 import type { Category, Line, Phrase } from '../data/types'
 import { PHRASES, getPhrase } from '../data/phrases'
-import { KANA_MAP } from '../data/kana'
 
-export type QuestionKind = 'listen-meaning' | 'listen-response' | 'choose-japanese' | 'kana'
+export type QuestionKind = 'listen-meaning' | 'listen-response' | 'choose-japanese'
 
 export interface Choice {
+  /** Haupttext: Romaji bzw. Deutsch */
   label: string
-  sub?: string
+  /** Japanische Schrift (klein) */
+  ja?: string
   correct: boolean
 }
 
@@ -19,7 +20,7 @@ export interface Question {
   prompt: string
   /** Was abgespielt wird */
   audio?: Line
-  /** Angezeigter Text (z. B. Kana-Zeichen oder Deutsch) */
+  /** Angezeigter Text (Deutsch) */
   display?: string
   choices: Choice[]
   explain?: string
@@ -68,12 +69,12 @@ export function listenMeaning(target: Phrase, pool: Phrase[] = []): Question {
     prompt: 'Hören Sie zu. Was bedeutet das?',
     audio: target,
     choices: shuffle([{ label: target.de, correct: true }, ...ds.map((d) => ({ label: d.de, correct: false }))]),
-    explain: `${target.ja} – ${target.romaji}`,
+    explain: `${target.romaji} – ${target.de}`,
   }
 }
 
 export function chooseJapanese(target: Phrase, pool: Phrase[] = []): Question {
-  const ds = distractors(target, pool, 3, (p) => p.ja)
+  const ds = distractors(target, pool, 3, (p) => p.romaji)
   return {
     id: `cj-${target.id}`,
     kind: 'choose-japanese',
@@ -82,8 +83,8 @@ export function chooseJapanese(target: Phrase, pool: Phrase[] = []): Question {
     prompt: target.listen ? `Was hören Sie, wenn jemand meint: „${target.de}“?` : `Was sagen Sie? ${target.situation}`,
     display: target.de,
     choices: shuffle([
-      { label: target.ja, sub: target.romaji, correct: true },
-      ...ds.map((d) => ({ label: d.ja, sub: d.romaji, correct: false })),
+      { label: target.romaji, ja: target.ja, correct: true },
+      ...ds.map((d) => ({ label: d.romaji, ja: d.ja, correct: false })),
     ]),
     explain: target.note,
   }
@@ -107,27 +108,10 @@ export function listenResponse(target: Phrase, pool: Phrase[] = []): Question | 
     prompt: 'Hören Sie zu. Welche Antwort passt?',
     audio: target,
     choices: shuffle([
-      { label: resp.ja, sub: resp.romaji, correct: true },
-      ...others.map((o) => ({ label: o.ja, sub: o.romaji, correct: false })),
+      { label: resp.romaji, ja: resp.ja, correct: true },
+      ...others.map((o) => ({ label: o.romaji, ja: o.ja, correct: false })),
     ]),
-    explain: `${target.ja} = ${target.de}  →  ${resp.ja} = ${resp.de}`,
-  }
-}
-
-export function kanaQuestion(char: string, pool: string[]): Question {
-  const romaji = KANA_MAP[char]
-  const all = Object.entries(KANA_MAP)
-  const poolR = uniqueBy(
-    [...shuffle(pool.map((c) => [c, KANA_MAP[c]] as [string, string])), ...shuffle(all)].filter(([, r]) => r && r !== romaji),
-    ([, r]) => r,
-  ).slice(0, 3)
-  return {
-    id: `k-${char}`,
-    kind: 'kana',
-    prompt: 'Wie liest man dieses Zeichen?',
-    display: char,
-    audio: { ja: char, romaji, de: '' },
-    choices: shuffle([{ label: romaji, correct: true }, ...poolR.map(([, r]) => ({ label: r, correct: false }))]),
+    explain: `${target.romaji} = ${target.de}  →  ${resp.romaji} = ${resp.de}`,
   }
 }
 

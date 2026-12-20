@@ -3,8 +3,8 @@ import type { Line, Scenario, ScenarioNode, ScenarioOption } from '../data/types
 import { useAudio } from '../lib/hooks'
 import { useStore } from '../lib/store'
 import { isoDate } from '../lib/state'
-import { AudioMessage, JaText, Romaji } from './phrase'
-import { Button, Icon, Notice } from './ui'
+import { AudioMessage, JaSmall, Say } from './phrase'
+import { Button, Icon } from './ui'
 import { VERIFICATION_LABEL } from '../lib/labels'
 import { bestPath } from '../lib/scenario'
 
@@ -125,11 +125,9 @@ export function ScenarioPlayer({ scenario, onExit }: { scenario: Scenario; onExi
         <AudioMessage message={audio.message} onClose={audio.clearMessage} />
         <ol className="space-y-3">
           {path.map((l, i) => (
-            <li key={i} className={`border-l-2 pl-3 ${l.who === 'you' ? 'border-forest' : 'border-terra'}`}>
-              <div className={`text-[0.65rem] uppercase tracking-wider ${l.who === 'you' ? 'text-forest' : 'text-terra'}`}>{l.who === 'you' ? 'Sie' : scenario.partner}</div>
-              <JaText text={l.ja} size="md" />
-              <Romaji text={l.romaji} className="text-sm" />
-              <div className="text-sm text-ink-2">{l.de}</div>
+            <li key={i} className={`border-2 border-ink rounded-[12px] px-3 py-2 ${l.who === 'you' ? 'bg-moss ml-6' : 'bg-card mr-6'}`}>
+              <div className="mono text-[0.7rem] text-ink-2">{l.who === 'you' ? 'Sie' : scenario.partner}</div>
+              <Say line={l} size="md" de />
             </li>
           ))}
         </ol>
@@ -140,17 +138,15 @@ export function ScenarioPlayer({ scenario, onExit }: { scenario: Scenario; onExi
   if (!started) {
     return (
       <div>
-        <p className="serif text-lg leading-relaxed">{scenario.setting}</p>
+        <p className="text-[1.05rem] leading-relaxed">{scenario.setting}</p>
         <ul className="mt-4 space-y-2">
           {scenario.context.map((c, i) => (
-            <li key={i} className="text-sm text-ink-2 leading-relaxed pl-4 relative before:content-['—'] before:absolute before:left-0 before:text-stone">
+            <li key={i} className="text-sm text-ink-2 leading-relaxed pl-4 relative before:content-['›'] before:absolute before:left-0 before:font-bold">
               {c}
             </li>
           ))}
         </ul>
-        <div className="mt-4 text-xs text-stone">
-          Sprachstatus: {ver.label}. Gesprächspartner: {scenario.partner}. Audio: synthetische Stimme.
-        </div>
+        {scenario.ver === 'review' && <div className="mt-4 mono text-xs text-stone">{ver.label}</div>}
         <div className="mt-6 flex flex-col gap-2">
           <Button variant="primary" size="lg" onClick={start}>
             Simulation starten
@@ -176,13 +172,12 @@ export function ScenarioPlayer({ scenario, onExit }: { scenario: Scenario; onExi
         {history.map((e, i) =>
           e.kind === 'staff' ? (
             <li key={i} className="fade-in">
-              <div className="text-[0.65rem] uppercase tracking-wider text-terra mb-1">{scenario.partner}</div>
-              <button type="button" onClick={() => audio.play(e.line, `h-${i}`)} className="w-full text-left bg-card border border-rule px-3 py-2.5 rounded-[3px] hover:border-terra/60">
+              <div className="mono text-[0.7rem] text-ink-2 mb-1">{scenario.partner}</div>
+              <button type="button" onClick={() => audio.play(e.line, `h-${i}`)} className="max-w-[92%] text-left bg-card border-2 border-ink px-3 py-2.5 rounded-[12px] hover:bg-butter-soft">
                 <div className="flex gap-2 items-start">
-                  <Icon name={audio.playing === `h-${i}` ? 'stop' : 'play'} size={14} className="mt-2.5 text-terra shrink-0" />
+                  <Icon name={audio.playing === `h-${i}` ? 'stop' : 'play'} size={14} className="mt-1.5 shrink-0" />
                   <div className="min-w-0">
-                    <JaText text={e.line.ja} size="md" />
-                    <Romaji text={e.line.romaji} className="text-sm" />
+                    <Say line={e.line} size="md" />
                     {showDe && <div className="text-sm text-ink-2 mt-0.5">{e.line.de}</div>}
                   </div>
                 </div>
@@ -191,10 +186,9 @@ export function ScenarioPlayer({ scenario, onExit }: { scenario: Scenario; onExi
             </li>
           ) : (
             <li key={i} className="fade-in flex flex-col items-end">
-              <div className="text-[0.65rem] uppercase tracking-wider text-forest mb-1">Sie</div>
-              <div className="max-w-[90%] bg-moss/70 border border-forest/30 px-3 py-2.5 rounded-[3px]">
-                <JaText text={e.option.ja} size="md" />
-                <Romaji text={e.option.romaji} className="text-sm" />
+              <div className="mono text-[0.7rem] text-ink-2 mb-1">Sie</div>
+              <div className="max-w-[90%] bg-moss border-2 border-ink px-3 py-2.5 rounded-[12px]">
+                <Say line={e.option} size="md" />
                 {showDe && <div className="text-sm text-ink-2 mt-0.5">{e.option.de}</div>}
               </div>
             </li>
@@ -203,23 +197,22 @@ export function ScenarioPlayer({ scenario, onExit }: { scenario: Scenario; onExi
       </ol>
 
       {node && node.who === 'you' && !finished && (
-        <div className="mt-6 border-t border-ink/70 pt-4">
+        <div className="mt-6 win-flat bg-butter-soft p-4">
           <div className="eyebrow mb-1">Ihre Antwort</div>
-          <div className="serif text-lg mb-3 leading-snug">{node.prompt}</div>
+          <div className="display font-bold text-lg mb-3 leading-snug">{node.prompt}</div>
           {!feedback && (
             <div className="grid gap-2">
               {node.options.map((o, idx) => (
                 <button
                   key={idx}
                   type="button"
+                  data-choice
                   disabled={disabled.includes(idx)}
                   onClick={() => choose(o, idx)}
-                  className="text-left min-h-14 px-4 py-3 border border-rule bg-card rounded-[3px] hover:border-ink/60 disabled:opacity-35 disabled:line-through"
+                  className="press text-left min-h-14 px-4 py-3 border-2 border-ink bg-card rounded-[10px] shadow-[3px_3px_0_var(--color-ink)] hover:bg-moss disabled:opacity-35 disabled:line-through disabled:shadow-none"
                 >
-                  <span lang="ja" className="jp text-[1.1rem] block">
-                    {o.ja}
-                  </span>
-                  <Romaji text={o.romaji} className="text-sm" />
+                  <span className="display font-bold text-[1.08rem] block leading-snug">{o.romaji}</span>
+                  <JaSmall text={o.ja} />
                   {showDe && <span className="block text-sm text-ink-2">{o.de}</span>}
                 </button>
               ))}
@@ -228,11 +221,10 @@ export function ScenarioPlayer({ scenario, onExit }: { scenario: Scenario; onExi
           {feedback && (
             <div className="fade-in">
               <div
-                className={`border-l-2 px-3 py-2 ${feedback.option.q === 'best' ? 'border-forest bg-moss/60' : feedback.option.q === 'ok' ? 'border-stone bg-paper-2' : 'border-terra bg-terra-soft/60'}`}
+                className={`border-2 border-ink rounded-[10px] px-3 py-2 ${feedback.option.q === 'best' ? 'bg-moss' : feedback.option.q === 'ok' ? 'bg-card' : 'bg-terra-soft'}`}
               >
                 <div className="text-sm font-medium mb-1">{feedback.option.q === 'best' ? 'Sehr natürlich.' : feedback.option.q === 'ok' ? 'Geht – aber es gibt Besseres.' : 'Das passt hier nicht.'}</div>
-                <div lang="ja" className="jp text-lg">{feedback.option.ja}</div>
-                <div className="text-sm text-ink-2">{feedback.option.de}</div>
+                <Say line={feedback.option} size="md" de />
                 <div className="text-sm mt-2 leading-relaxed">{feedback.option.fb}</div>
               </div>
               <Button variant="primary" className="w-full mt-3" onClick={proceed}>
@@ -244,16 +236,16 @@ export function ScenarioPlayer({ scenario, onExit }: { scenario: Scenario; onExi
       )}
 
       {finished && (
-        <div className="mt-8 border-t border-ink/70 pt-5 fade-in">
+        <div className="mt-8 win-flat bg-moss p-4 fade-in">
           <div className="eyebrow mb-1">Gespräch beendet</div>
-          <div className="serif text-2xl">
+          <div className="display font-bold text-2xl">
             {score.best} von {score.turns} Antworten sehr natürlich
           </div>
           <div className="text-sm text-ink-2 mt-1">
             {score.ok > 0 && `${score.ok} verständlich, aber verbesserbar. `}
             {score.wrong > 0 && `${score.wrong}× zuerst unpassend gewählt.`}
           </div>
-          <Notice>Die Bewertung bezieht sich auf Ihre erste Wahl pro Frage. Es gibt im echten Leben oft mehrere richtige Antworten.</Notice>
+          <div className="mono text-xs text-ink-2 mt-2">Gezählt wird die erste Wahl pro Frage.</div>
           <div className="mt-4 grid gap-2">
             <Button variant="primary" onClick={start}>
               Nochmal spielen

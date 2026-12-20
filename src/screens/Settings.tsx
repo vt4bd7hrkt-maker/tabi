@@ -4,15 +4,16 @@ import { isoDate } from '../lib/state'
 import { useAudio, useVoices } from '../lib/hooks'
 import { getPhrase } from '../data/phrases'
 import { recognitionSupported } from '../lib/recognition'
-import { Button, Eyebrow, Modal, Notice, SectionTitle } from '../components/ui'
+import { Button, Modal, Notice, PageTitle, Window } from '../components/ui'
 import { AudioMessage } from '../components/phrase'
+import { resetSpeech } from '../lib/speech'
 import { VERIFICATION_LABEL } from '../lib/labels'
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="py-4 border-b border-rule flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
+    <div className="py-3.5 border-b-2 border-ink/10 last:border-b-0 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:justify-between">
       <div className="min-w-0">
-        <div>{label}</div>
+        <div className="font-semibold">{label}</div>
         {hint && <div className="text-sm text-stone leading-snug mt-0.5">{hint}</div>}
       </div>
       <div className="shrink-0">{children}</div>
@@ -28,9 +29,9 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative w-14 h-8 rounded-full border transition-colors ${checked ? 'bg-forest border-forest' : 'bg-paper-2 border-rule'}`}
+      className={`relative w-14 h-8 rounded-full border-2 border-ink transition-colors ${checked ? 'bg-forest' : 'bg-card'}`}
     >
-      <span className={`absolute top-1 h-6 w-6 rounded-full bg-card shadow transition-all ${checked ? 'left-7' : 'left-1'}`} />
+      <span className={`absolute top-[2px] h-6 w-6 rounded-full border-2 border-ink bg-butter transition-all ${checked ? 'left-[26px]' : 'left-[2px]'}`} />
     </button>
   )
 }
@@ -70,18 +71,16 @@ export function SettingsScreen() {
 
   return (
     <div>
-      <Eyebrow>Persönlich & auf diesem Gerät</Eyebrow>
-      <h1 className="serif text-[2.4rem] leading-tight mt-1">Einstellungen</h1>
+      <PageTitle title="Einstellungen" />
       {saveError && (
         <div className="mt-3">
           <Notice tone="terra">{saveError}. Exportieren Sie Ihren Fortschritt zur Sicherheit.</Notice>
         </div>
       )}
 
-      <section className="mt-6">
-        <SectionTitle title="Lernen" />
-        <Row label="Romaji anzeigen" hint="Lateinische Umschrift. Blenden Sie sie aus, sobald Sie Kana lesen können.">
-          <Toggle label="Romaji anzeigen" checked={s.romaji} onChange={(v) => setSettings({ romaji: v })} />
+      <Window title="lernen" className="mt-2" bodyClass="px-4 py-1">
+        <Row label="Japanische Schrift zusätzlich zeigen" hint="Klein unter der Umschrift – zum Zeigen oder Wiedererkennen.">
+          <Toggle label="Japanische Schrift zusätzlich zeigen" checked={s.showJa} onChange={(v) => setSettings({ showJa: v })} />
         </Row>
         <Row label="Tägliches Lernziel">
           <div className="flex gap-1">
@@ -110,19 +109,18 @@ export function SettingsScreen() {
             type="date"
             value={state.startDate ?? ''}
             onChange={(e) => e.target.value && update((st) => ({ ...st, startDate: e.target.value }))}
-            className="min-h-11 border border-rule bg-card px-3 rounded-[3px]"
+            className="min-h-11 border-2 border-ink bg-card px-3 rounded-[10px]"
             aria-label="Kursbeginn"
           />
         </Row>
-      </section>
+      </Window>
 
-      <section className="mt-8">
-        <SectionTitle title="Audio" />
+      <Window title="audio" className="mt-5" bodyClass="px-4 py-3">
         {!voices.supported ? (
-          <Notice tone="terra">Dieser Browser unterstützt keine Sprachausgabe. Sie können trotzdem mit Text und Romaji lernen.</Notice>
+          <Notice tone="terra">Dieser Browser unterstützt keine Sprachausgabe.</Notice>
         ) : voices.loaded && voices.voices.length === 0 ? (
           <Notice tone="terra">
-            Keine japanische Stimme gefunden. TABi verwendet bewusst keine deutsche oder englische Stimme als Ersatz. <br />
+            Keine japanische Stimme gefunden. <br />
             <strong>iPhone/iPad:</strong> Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Japanisch → eine Stimme laden. <br />
             <strong>Android:</strong> Einstellungen → Sprachausgabe → Sprachdaten für Japanisch installieren. <br />
             <strong>Windows/macOS:</strong> Japanische Sprache bzw. Stimme in den Systemeinstellungen hinzufügen, dann den Browser neu starten.
@@ -132,7 +130,7 @@ export function SettingsScreen() {
           <select
             value={s.voiceURI ?? ''}
             onChange={(e) => setSettings({ voiceURI: e.target.value || null })}
-            className="min-h-11 max-w-[16rem] border border-rule bg-card px-2 rounded-[3px]"
+            className="min-h-11 max-w-[16rem] border-2 border-ink bg-card px-2 rounded-[10px]"
             disabled={!voices.voices.length}
             aria-label="Japanische Stimme"
           >
@@ -150,31 +148,39 @@ export function SettingsScreen() {
         <Row label={`Langsame Geschwindigkeit: ${s.slowRate.toFixed(2)}×`}>
           <input type="range" min={0.4} max={0.85} step={0.05} value={s.slowRate} onChange={(e) => setSettings({ slowRate: Number(e.target.value) })} className="w-48 accent-[var(--color-forest)]" aria-label="Langsame Geschwindigkeit" />
         </Row>
-        <Row label="Automatisch abspielen" hint="Spielt in Simulationen die Sätze des Gegenübers automatisch ab.">
+        <Row label="Automatisch abspielen" hint="In Gesprächen die Sätze des Gegenübers sofort abspielen.">
           <Toggle label="Automatisch abspielen" checked={s.autoplay} onChange={(v) => setSettings({ autoplay: v })} />
         </Row>
         <div className="py-4 flex flex-wrap gap-2 items-center">
-          <Button variant="secondary" onClick={() => audio.play(sample, 'test')}>
-            Stimme testen: ありがとうございます
+          <Button variant="primary" onClick={() => audio.play(sample, 'test')}>
+            Stimme testen: Arigatō gozaimasu
           </Button>
-          <Button variant="ghost" onClick={() => audio.play(sample, 'test-slow', true)}>
+          <Button variant="secondary" onClick={() => audio.play(sample, 'test-slow', true)}>
             Langsam
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              resetSpeech()
+              audio.play(sample, 'test')
+            }}
+          >
+            Kein Ton? Audio neu starten
           </Button>
         </div>
         <AudioMessage message={audio.message} onClose={audio.clearMessage} />
-        <p className="text-sm text-stone leading-relaxed">
-          Alle Audios in TABi sind synthetisch erzeugt (Text-to-Speech des Geräts). Es sind noch keine Aufnahmen von Muttersprachlern enthalten. Ob die Sprachausgabe ohne Internet funktioniert, hängt vom Gerät ab – auf iOS ist das nicht garantiert. Spracherkennung: {recognitionSupported() ? 'in diesem Browser vorhanden (benötigt oft Internet)' : 'in diesem Browser nicht verfügbar'}.
+        <p className="text-sm text-ink-2 leading-relaxed">
+          Die Stimme ist die synthetische Sprachausgabe Ihres Geräts. Kein Ton nach dem Trennen von Kopfhörern: „Audio neu starten“ – hilft das nicht, App ganz schließen und neu öffnen. Spracherkennung: {recognitionSupported() ? 'vorhanden (braucht oft Internet)' : 'in diesem Browser nicht verfügbar'}.
         </p>
-      </section>
+      </Window>
 
-      <section className="mt-8">
-        <SectionTitle title="Daten" />
-        <Row label="Fortschritt exportieren" hint="Speichert Lektionen, Wiederholungen, Merkliste und Einstellungen als JSON-Datei.">
+      <Window title="daten" className="mt-5" bodyClass="px-4 py-1">
+        <Row label="Fortschritt exportieren" hint="Als Datei sichern.">
           <Button variant="secondary" onClick={exportJson}>
             Exportieren
           </Button>
         </Row>
-        <Row label="Fortschritt importieren" hint="Ersetzt den aktuellen Stand durch eine exportierte Datei.">
+        <Row label="Fortschritt importieren" hint="Ersetzt den aktuellen Stand.">
           <>
             <input
               ref={fileRef}
@@ -193,73 +199,41 @@ export function SettingsScreen() {
           </>
         </Row>
         {importMsg && (
-          <div className="mt-3">
+          <div className="my-3">
             <Notice tone={importMsg.startsWith('Import erfolgreich') ? 'forest' : 'terra'}>{importMsg}</Notice>
           </div>
         )}
-        <Row label="Fortschritt zurücksetzen" hint="Löscht alle Lerndaten auf diesem Gerät. Kann nicht rückgängig gemacht werden.">
+        <Row label="Fortschritt zurücksetzen" hint="Löscht alles auf diesem Gerät.">
           <Button variant="danger" onClick={() => setConfirmReset(true)}>
             Zurücksetzen
           </Button>
         </Row>
-      </section>
+      </Window>
 
-      <section className="mt-8">
-        <SectionTitle title="Auf dem iPhone installieren" kicker="Offline nutzen" />
+      <Window title="aufs iphone" className="mt-5" tone="sky">
         <ol className="list-decimal pl-5 space-y-1.5 text-[0.95rem] leading-relaxed">
-          <li>TABi in <strong>Safari</strong> öffnen (andere Browser auf iOS können oft nicht installieren).</li>
-          <li>Unten auf das Teilen-Symbol tippen (Quadrat mit Pfeil nach oben).</li>
-          <li>„Zum Home-Bildschirm“ wählen und bestätigen.</li>
-          <li>TABi einmal mit Internet vom Home-Bildschirm öffnen, damit alle Inhalte gespeichert werden.</li>
+          <li>TABi in <strong>Safari</strong> öffnen.</li>
+          <li>Teilen-Symbol → <strong>Zum Home-Bildschirm</strong>.</li>
+          <li>Einmal mit Internet öffnen – danach geht alles offline.</li>
         </ol>
-        <div className="mt-4 grid sm:grid-cols-2 gap-4 text-sm">
-          <div>
-            <Eyebrow className="mb-1">Funktioniert offline</Eyebrow>
-            <ul className="space-y-1 text-ink-2">
-              <li>Alle 42 Lektionen und Erklärungen</li>
-              <li>Phrasenbuch mit Suche und Merkliste</li>
-              <li>Dialoge, Simulationen, Quiz, Kana</li>
-              <li>Wiederholungssystem und Fortschritt</li>
-              <li>Export und Import</li>
-            </ul>
-          </div>
-          <div>
-            <Eyebrow className="mb-1">Geräteabhängig / braucht ggf. Internet</Eyebrow>
-            <ul className="space-y-1 text-ink-2">
-              <li>Sprachausgabe (auf iOS offline nicht garantiert; als „online“ markierte Stimmen brauchen Internet)</li>
-              <li>Spracherkennung (in Chrome serverbasiert)</li>
-              <li>Erste Installation und Updates</li>
-            </ul>
-          </div>
-        </div>
-      </section>
+        <p className="text-sm text-ink-2 mt-3">Offline geht alles außer Spracherkennung. Die Sprachausgabe offline hängt von der installierten Stimme ab.</p>
+      </Window>
 
-      <section className="mt-8">
-        <SectionTitle title="Über die Sprachinhalte" kicker="Transparenz" />
+      <Window title="über die sätze" className="mt-5">
         <p className="text-sm text-ink-2 leading-relaxed">
-          Die Phrasen wurden nach einer Qualitäts-Checkliste (Grammatik, Natürlichkeit, Höflichkeit, Situation, Übersetzung, Aussprache, Konsistenz mit den Dialogen) redaktionell erstellt und geprüft. Sie wurden <strong>nicht</strong> von Muttersprachlern verifiziert. Jede Phrase trägt einen Status:
+          Redaktionell geprüft, aber <strong>nicht</strong> von Muttersprachlern verifiziert. Einzelne Sätze sind mit „{VERIFICATION_LABEL.review.label}“ markiert.
         </p>
-        <ul className="mt-3 space-y-2 text-sm">
-          {Object.values(VERIFICATION_LABEL).map((v) => (
-            <li key={v.label}>
-              <strong>{v.label}:</strong> <span className="text-ink-2">{v.text}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="text-sm text-ink-2 leading-relaxed mt-3">
-          Empfohlene Referenzen zum Weiterlernen: Japan Foundation – IRODORI (irodori.jpf.go.jp), Minato (minato-jf.jp), NHK Easy Japanese (nhk.or.jp/lesson). Umschrift: modifiziertes Hepburn mit Längenzeichen (ō, ū).
-        </p>
-        <p className="text-xs text-stone mt-4">TABi · Version 1.0 · Alle Daten lokal auf diesem Gerät.</p>
-      </section>
+        <p className="mono text-xs text-stone mt-3">TABi 2.0 · Daten nur auf diesem Gerät</p>
+      </Window>
 
       <Modal open={confirmReset} onClose={() => setConfirmReset(false)} title="Wirklich zurücksetzen?">
-        <p className="text-sm leading-relaxed">Alle Lektionen, Wiederholungen, Merklisten und Einstellungen auf diesem Gerät werden gelöscht. Tipp: Exportieren Sie vorher Ihren Fortschritt.</p>
+        <p className="text-sm leading-relaxed">Alle Lektionen, Wiederholungen, Merklisten und Einstellungen auf diesem Gerät werden gelöscht.</p>
         <label className="block mt-4 text-sm">
           Zum Bestätigen <strong>LÖSCHEN</strong> eingeben:
-          <input value={resetText} onChange={(e) => setResetText(e.target.value)} className="mt-1 w-full min-h-11 border border-rule bg-card px-3 rounded-[3px]" autoCapitalize="characters" />
+          <input value={resetText} onChange={(e) => setResetText(e.target.value)} className="mt-1 w-full min-h-11 border-2 border-ink bg-card px-3 rounded-[10px] text-base" autoCapitalize="characters" />
         </label>
         <div className="mt-4 flex gap-2 justify-end">
-          <Button variant="ghost" onClick={() => setConfirmReset(false)}>
+          <Button variant="secondary" onClick={() => setConfirmReset(false)}>
             Abbrechen
           </Button>
           <Button

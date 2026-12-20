@@ -6,11 +6,9 @@ import { href, navigate } from '../lib/router'
 import { LESSON_MAP, WEEKS } from '../data/lessons'
 import { getPhrase, QUICK_ACCESS } from '../data/phrases'
 import { isIOS, isStandalone } from '../lib/hooks'
-import { Button, Eyebrow, Icon, Notice, SectionTitle } from '../components/ui'
+import { Button, Icon, Notice, ProgressBar, Window } from '../components/ui'
 import { PhraseDetail } from '../components/phrase'
 import type { Phrase } from '../data/types'
-
-const KANJI_NUM = ['〇', '一', '二', '三', '四', '五', '六']
 
 export function TodayScreen() {
   const { state } = useStore()
@@ -22,105 +20,77 @@ export function TodayScreen() {
   const doneCount = Object.keys(state.completed).length
   const shownDay = Math.min(cal, 42)
   const week = WEEKS[Math.min(5, Math.floor((shownDay - 1) / 7))]
-  const behind = next !== null && next < Math.min(cal, 42)
   const doneToday = Object.values(state.completed).some((d) => d === isoDate())
   const showInstall = isIOS() && !isStandalone()
 
   return (
-    <div>
-      {/* Masthead */}
-      <section className="flex items-stretch gap-4 border-b border-ink/80 pb-5">
-        <div className="flex-1 min-w-0">
-          <Eyebrow>
-            {cal > 42 ? 'Kurs abgeschlossen' : `Woche ${week.week} · ${week.title}`}
-          </Eyebrow>
-          <div className="flex items-baseline gap-3 mt-2">
-            <span className="serif text-[4.2rem] leading-[0.9] tabular-nums">{shownDay}</span>
-            <span className="serif text-xl text-stone">/ 42</span>
-          </div>
-          <div className="text-sm text-ink-2 mt-2">
-            {cal > 42 ? 'Ihre sechs Wochen sind um – gute Reise! Wiederholen Sie weiter, was fällig ist.' : `Kurstag ${shownDay} von 42 · ${doneCount} Lektionen abgeschlossen`}
+    <div className="space-y-5">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <div className="mono text-sm text-ink-2">{cal > 42 ? 'Kurs abgeschlossen' : `Woche ${week.week} · ${week.title}`}</div>
+          <div className="display font-bold text-[3.4rem] leading-[0.95] tabular-nums mt-1">
+            Tag {shownDay}
+            <span className="text-[1.4rem] text-stone font-medium"> / 42</span>
           </div>
         </div>
-        <div className="vertical-jp text-[1.35rem] text-forest select-none border-l border-rule pl-3" aria-hidden="true">
-          第{KANJI_NUM[week.week]}週
-        </div>
-      </section>
+      </div>
+      <ProgressBar value={doneCount / 42} label="Lektionen abgeschlossen" />
 
       {showInstall && (
-        <div className="mt-5">
-          <Notice>
-            Tipp: In Safari über <strong>Teilen → Zum Home-Bildschirm</strong> installieren. Dann startet TABi wie eine App und funktioniert offline. <a className="underline" href={href('/settings')}>Anleitung</a>
-          </Notice>
-        </div>
+        <Notice>
+          Tipp: In Safari <strong>Teilen → Zum Home-Bildschirm</strong>. Dann läuft TABi wie eine App, auch offline.
+        </Notice>
       )}
 
-      {/* Lesson of the day */}
-      <section className="mt-7">
-        <SectionTitle index="01" title="Heutige Lektion" kicker={lesson ? `Tag ${lesson.day} · ca. ${lesson.minutes} Min.` : 'Alle Lektionen abgeschlossen'} />
+      <Window title={lesson ? `lektion ${lesson.day} · ${lesson.minutes} min` : 'fertig'} tone="sky" bodyClass="p-5">
         {lesson ? (
-          <div>
-            {behind && <div className="text-sm text-ink-2 mb-3">Sie sind ein paar Tage zurück – kein Problem. Machen Sie einfach mit der nächsten Lektion weiter.</div>}
-            {doneToday && !behind && <div className="text-sm text-forest mb-3">Heute schon eine Lektion geschafft. Die nächste wartet, wenn Sie Zeit haben.</div>}
-            <h3 className="serif text-[1.9rem] leading-tight">{lesson.title}</h3>
+          <>
+            {doneToday && <div className="mono text-xs text-ink-2 mb-2">Heute schon eine Lektion geschafft.</div>}
+            <h2 className="display font-bold text-[1.8rem] leading-tight">{lesson.title}</h2>
             <div className="text-ink-2 mt-1">{lesson.subtitle}</div>
-            <ul className="mt-4 space-y-2">
-              {lesson.objectives.map((o, i) => (
-                <li key={i} className="flex gap-3 text-[0.95rem] leading-snug">
-                  <span className="text-terra serif tabular-nums">{i + 1}</span>
-                  <span>{o}</span>
-                </li>
-              ))}
-            </ul>
-            <Button variant="primary" size="lg" className="w-full mt-6" onClick={() => navigate(`/lesson/${lesson.day}`)}>
-              {Object.keys(state.completed).length ? 'Weiterlernen' : 'Erste Lektion beginnen'} <Icon name="next" size={18} />
+            <Button variant="primary" size="lg" className="w-full mt-5" onClick={() => navigate(`/lesson/${lesson.day}`)}>
+              {doneCount ? 'Weiterlernen' : 'Erste Lektion starten'} <Icon name="next" size={18} />
             </Button>
-          </div>
+          </>
         ) : (
-          <div>
-            <p className="serif text-xl leading-relaxed">Sie haben alle 42 Lektionen abgeschlossen. 旅を楽しんでください – genießen Sie die Reise!</p>
-            <Button variant="primary" className="mt-4" onClick={() => navigate('/learn')}>
-              Lektionen wiederholen
+          <>
+            <h2 className="display font-bold text-[1.6rem] leading-tight">Alle 42 Lektionen geschafft.</h2>
+            <p className="text-ink-2 mt-1">Gute Reise! Wiederholen hält alles frisch.</p>
+            <Button variant="secondary" className="mt-4" onClick={() => navigate('/learn')}>
+              Lektionen ansehen
             </Button>
-          </div>
+          </>
         )}
-      </section>
+      </Window>
 
-      {/* Reviews */}
-      <section className="mt-10">
-        <SectionTitle index="02" title="Wiederholen" kicker="Fällige Phrasen" />
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <div className="serif text-[2.6rem] leading-none tabular-nums">{due.length}</div>
-            <div className="text-sm text-ink-2 mt-1">{due.length === 1 ? 'Phrase ist fällig' : 'Phrasen sind fällig'}</div>
-          </div>
-          <Button variant={due.length ? 'secondary' : 'ghost'} disabled={!due.length} onClick={() => navigate('/practice/review')}>
-            {due.length ? `${Math.min(due.length, 20)} wiederholen` : 'Nichts fällig'}
-          </Button>
+      <Window title="wiederholen" bodyClass="p-4 flex items-center justify-between gap-4">
+        <div>
+          <div className="display font-bold text-[2.4rem] leading-none tabular-nums">{due.length}</div>
+          <div className="text-sm text-ink-2 mt-1">{due.length === 1 ? 'Satz fällig' : 'Sätze fällig'}</div>
         </div>
-        {!due.length && Object.keys(state.cards).length === 0 && <div className="text-sm text-stone mt-3">Phrasen aus abgeschlossenen Lektionen erscheinen hier zur Wiederholung.</div>}
-      </section>
+        <Button variant={due.length ? 'secondary' : 'ghost'} disabled={!due.length} onClick={() => navigate('/practice/review')}>
+          {due.length ? `${Math.min(due.length, 20)} wiederholen` : 'Nichts fällig'}
+        </Button>
+      </Window>
 
-      {/* Quick access */}
-      <section className="mt-10">
-        <SectionTitle index="03" title="Schnellzugriff" kicker="Für dringende Momente" right={<a href={href('/phrases')} className="text-sm underline underline-offset-4 text-ink-2">Alle</a>} />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
+      <Window title="schnell gebraucht" tone="butter" bodyClass="py-1" right={<a href={href('/phrases')} className="underline">alle</a>}>
+        <ul>
           {QUICK_ACCESS.map((id) => {
             const p = getPhrase(id)
             return (
-              <button key={id} type="button" onClick={() => setOpen(p)} className="text-left py-3 border-b border-rule flex items-baseline justify-between gap-3 hover:bg-paper-2/50 px-1">
-                <span className="min-w-0">
-                  <span lang="ja" className="jp text-[1.1rem] block truncate">
-                    {p.ja}
+              <li key={id}>
+                <button type="button" onClick={() => setOpen(p)} className="w-full text-left px-4 py-2.5 border-b-2 border-ink/10 flex items-center justify-between gap-3 hover:bg-butter-soft">
+                  <span className="min-w-0">
+                    <span className="display font-bold text-[1.05rem] block truncate">{p.romaji}</span>
+                    <span className="text-sm text-ink-2">{p.de}</span>
                   </span>
-                  <span className="text-sm text-ink-2">{p.de}</span>
-                </span>
-                <Icon name="next" size={16} className="text-stone shrink-0" />
-              </button>
+                  <Icon name="next" size={16} className="shrink-0" />
+                </button>
+              </li>
             )
           })}
-        </div>
-      </section>
+        </ul>
+      </Window>
 
       <PhraseDetail phrase={open} onClose={() => setOpen(null)} />
     </div>

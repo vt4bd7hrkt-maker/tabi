@@ -3,7 +3,6 @@ import { PHRASES, PHRASE_MAP, CATEGORY_LABELS, QUICK_ACCESS } from '../data/phra
 import { LESSONS } from '../data/lessons'
 import { SCENARIOS } from '../data/scenarios'
 import { CULTURE, PATTERNS, PRONUNCIATION } from '../data/guides'
-import { KANA_MAP } from '../data/kana'
 import type { Line } from '../data/types'
 import { bestPath } from '../lib/scenario'
 
@@ -136,15 +135,26 @@ describe('42-Tage-Lehrplan', () => {
     }
   })
 
-  it('Hiragana in Woche 1, Katakana ab Woche 2; alle Kana-Zeichen bekannt', () => {
-    for (const l of LESSONS.filter((x) => x.kana)) {
-      for (const c of l.kana!.chars) expect(KANA_MAP[c], `Tag ${l.day}: ${c}`).toBeTruthy()
-      l.kana!.words?.forEach((w) => checkLine(w, `Tag ${l.day} kana word ${w.ja}`))
+  it('kein Schrift-Lernen: erklärende Texte ohne japanische Schriftzeichen', () => {
+    // Ausnahme: die zwei Onsen-Zeichen 男/女, die man am Eingang erkennen sollte
+    const allowed = /男|女/g
+    const texts: [string, string][] = []
+    for (const l of LESSONS) {
+      texts.push([`Tag ${l.day} Titel`, l.title + ' ' + l.subtitle], [`Tag ${l.day} Ziele`, l.objectives.join(' ')])
+      for (const n of l.notes) texts.push([`Tag ${l.day} Notiz`, n.title + ' ' + n.body])
+      expect(l.notes.length, `Tag ${l.day}: höchstens 3 Notizen`).toBeLessThanOrEqual(3)
+      expect(JSON.stringify(l).toLowerCase(), `Tag ${l.day}`).not.toMatch(/hiragana|katakana/)
     }
-    expect(LESSONS.filter((l) => l.week === 1).every((l) => l.kana?.script === 'hiragana')).toBe(true)
-    expect(LESSONS.find((l) => l.day === 8)?.kana?.script).toBe('katakana')
+    for (const p of PHRASES) texts.push([p.id, p.situation + ' ' + p.note + ' ' + (p.alt?.note ?? '')])
+    for (const c of CULTURE) texts.push([c.id, c.body.join(' ')])
+    for (const p of PATTERNS) texts.push([p.id, p.pattern + p.meaning + p.explanation + p.structure])
+    for (const t of PRONUNCIATION) texts.push([t.id, t.title + t.body])
+    for (const s of SCENARIOS) {
+      texts.push([s.id, s.title + s.setting + s.context.join(' ')])
+      for (const n of Object.values(s.nodes)) if (n.who === 'you') texts.push([s.id, n.prompt + n.options.map((o) => o.fb).join(' ')])
+    }
+    for (const [where, t] of texts) expect(JA_RE.test(t.replace(allowed, '')), `${where}: ${t}`).toBe(false)
   })
-
   it('jede Reisephrase kommt in mindestens einer Lektion vor oder ist im Phrasenbuch nachschlagbar', () => {
     const inLessons = new Set(LESSONS.flatMap((l) => l.items))
     const coverage = PHRASES.filter((p) => inLessons.has(p.id)).length / PHRASES.length
