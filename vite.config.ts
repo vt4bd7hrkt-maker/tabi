@@ -33,7 +33,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest,m4a}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest,mp3}'],
         // Latin + Latin Extended (for ō, ū in romaji) are needed offline; skip other scripts
         globIgnores: ['**/*-cyrillic*', '**/*-greek*', '**/*-vietnamese*'],
         navigateFallback: 'index.html',

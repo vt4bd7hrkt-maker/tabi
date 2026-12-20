@@ -114,7 +114,7 @@ const RECORDINGS = AUDIO as Record<string, string>
 export function recordingFor(item: Playable): string | null {
   if (item.recording) return item.recording
   const id = RECORDINGS[ttsText(item.ja)]
-  return id ? `${import.meta.env.BASE_URL}audio/${id}.m4a` : null
+  return id ? `${import.meta.env.BASE_URL}audio/${id}.mp3` : null
 }
 
 // Ein einziges <audio>-Element: iOS gibt es beim ersten Antippen frei, danach

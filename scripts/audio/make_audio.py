@@ -1,4 +1,4 @@
-"""Erzeugt die Sprachaufnahmen der App (public/audio/*.m4a) mit Open JTalk.
+"""Erzeugt die Sprachaufnahmen der App (public/audio/*.mp3) mit Open JTalk.
 
     npx tsx scripts/audio/lines.ts > /tmp/lines.json
     python scripts/audio/make_audio.py /tmp/lines.json      # braucht: pip install pyopenjtalk pykakasi numpy; ffmpeg
@@ -38,7 +38,7 @@ def main(lines_path):
         text = x['text']
         fid = hashlib.sha1(text.encode('utf8')).hexdigest()[:10]
         manifest[text] = fid
-        path = os.path.join(OUT, fid + '.m4a')
+        path = os.path.join(OUT, fid + '.mp3')
         reading = pyopenjtalk.g2p(text, kana=True)
         source = text
         if norm(reading) != norm(x['kana']):
@@ -54,12 +54,12 @@ def main(lines_path):
             subprocess.run(
                 ['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp.name,
                  '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,apad=pad_dur=0.15,loudnorm=I=-16:TP=-1.5',
-                 '-ac', '1', '-ar', '24000', '-c:a', 'aac', '-b:a', '40k', path],
+                 '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', path],
                 check=True)
     # nicht mehr benötigte Dateien entfernen
-    keep = set(v + '.m4a' for v in manifest.values())
+    keep = set(v + '.mp3' for v in manifest.values())
     for f in os.listdir(OUT):
-        if f.endswith('.m4a') and f not in keep:
+        if f.endswith('.mp3') and f not in keep:
             os.remove(os.path.join(OUT, f))
     with open(MANIFEST, 'w', encoding='utf8') as f:
         json.dump(dict(sorted(manifest.items())), f, ensure_ascii=False, indent=0)
