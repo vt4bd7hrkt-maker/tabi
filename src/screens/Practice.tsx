@@ -14,13 +14,6 @@ import { ScenarioPlayer } from '../components/scenario'
 import type { Grade } from '../lib/srs'
 import type { Category } from '../data/types'
 
-function BackLink({ to = '/practice', label = 'Üben' }: { to?: string; label?: string }) {
-  return (
-    <a href={href(to)} className="text-sm font-medium inline-flex items-center gap-1 min-h-11 mb-1">
-      <Icon name="back" size={16} /> {label}
-    </a>
-  )
-}
 
 export function PracticeScreen({ mode, param }: { mode?: string; param?: string }) {
   switch (mode) {
@@ -104,7 +97,6 @@ function ReviewMode() {
   const [stats, setStats] = useState<Record<Grade, number> | null>(null)
   return (
     <div>
-      <BackLink />
       <PageTitle title="Wiederholen" />
       {stats ? (
         <SessionDone stats={stats} onAgain={dueQueue(state.cards).length ? () => { setStats(null); setRound((r) => r + 1) } : undefined} />
@@ -142,7 +134,6 @@ function RecallMode({ set }: { set?: string }) {
     const cats = Object.keys(CATEGORY_LABELS) as Category[]
     return (
       <div>
-        <BackLink />
         <PageTitle title="Abfragen" sub="Deutsch sehen, Japanisch sagen, aufdecken" />
         <div className="grid gap-2.5 mb-6">
           {RECALL_SETS.map((s) => (
@@ -166,7 +157,6 @@ function RecallMode({ set }: { set?: string }) {
 
   return (
     <div>
-      <BackLink to="/practice/recall" label="Auswahl" />
       <PageTitle title="Abfragen" />
       {stats ? (
         <SessionDone stats={stats} onAgain={() => { setStats(null); setRound((r) => r + 1) }} />
@@ -196,7 +186,6 @@ function ListeningMode({ level }: { level?: string }) {
   if (!lv || ![1, 2, 3].includes(lv)) {
     return (
       <div>
-        <BackLink />
         <PageTitle title="Hören" />
         <div className="grid gap-2.5">
           {LEVELS.map((l) => (
@@ -211,7 +200,6 @@ function ListeningMode({ level }: { level?: string }) {
   }
   return (
     <div>
-      <BackLink to="/practice/listening" label="Stufen" />
       <PageTitle title={LEVELS[lv - 1].title} />
       {results ? (
         <QuizSummary results={results} label="Neue Runde" onContinue={() => { setResults(null); setRound((r) => r + 1) }} />
@@ -248,7 +236,7 @@ function SpeakingMode() {
   const supported = recognitionSupported()
   const p = pool[i] ? getPhrase(pool[i]) : null
 
-  if (!p) return <div><BackLink /><SessionDone stats={{ knew: 0, unsure: 0, didnt: 0 }} /></div>
+  if (!p) return <div><SessionDone stats={{ knew: 0, unsure: 0, didnt: 0 }} /></div>
 
   const record = async () => {
     setOutcome(null)
@@ -268,7 +256,6 @@ function SpeakingMode() {
 
   return (
     <div>
-      <BackLink />
       <PageTitle title="Sprechen" sub="Laut sagen, dann selbst vergleichen" />
       <Window title={`${i + 1} / ${pool.length}`} bodyClass="p-5">
         <Eyebrow className="mb-2">Sagen Sie auf Japanisch:</Eyebrow>
@@ -330,7 +317,6 @@ function ScenarioList() {
   const { state } = useStore()
   return (
     <div>
-      <BackLink />
       <PageTitle title="Gespräche" sub="Zuhören, Antwort wählen" />
       <Window title="situationen" bodyClass="">
       <ol>
@@ -359,7 +345,6 @@ function ScenarioMode({ id }: { id: string }) {
   const s = SCENARIO_MAP[id]
   return (
     <div>
-      <BackLink to="/practice/scenario" label="Alle Gespräche" />
       <Eyebrow>{CATEGORY_LABELS[s.cat]}</Eyebrow>
       <h1 className="display font-bold text-[2rem] leading-[1.05] mb-4">{s.title}</h1>
       <ScenarioPlayer key={id} scenario={s} onExit={() => navigate('/practice/scenario')} />

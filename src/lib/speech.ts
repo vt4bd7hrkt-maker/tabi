@@ -1,20 +1,15 @@
 /*
  * Audio-System
  * ------------
- * 1. Gibt es für eine Zeile eine echte Aufnahme (`recording`), wird sie abgespielt.
- *    (Aktuell enthält TABi noch keine Aufnahmen – die Struktur ist vorbereitet.)
- * 2. Sonst: Web Speech API (synthetische Stimme) – NUR mit einer japanischen Stimme.
- *    Es wird nie stillschweigend eine deutsche oder englische Stimme verwendet.
- *
- * Robustheit (vor allem iOS Safari): Nach einem Wechsel des Audio-Ausgangs
- * (z. B. Bluetooth aus) bleibt die Sprachausgabe manchmal „hängen“ – sie meldet
- * sich als beschäftigt oder pausiert und gibt nichts mehr aus. Deshalb:
- *  - vor jeder Ausgabe: abbrechen, ggf. fortsetzen, Stimmen frisch holen
- *  - Wächter: Beginnt die Ausgabe nicht innerhalb kurzer Zeit, wird die
- *    Engine zurückgesetzt und einmal neu versucht (ohne gespeichertes
- *    Stimmen-Objekt, nur mit Sprache ja-JP)
- *  - bei Gerätewechsel und beim Zurückkehren in die App wird zurückgesetzt
+ * 1. Für jede Zeile der App gibt es eine eigene Aufnahme (public/audio, erzeugt
+ *    mit scripts/audio). Sie wird über ein <audio>-Element abgespielt. Das ist
+ *    auf dem iPhone zuverlässig: Es braucht keine installierte japanische
+ *    Stimme, folgt dem Wechsel zwischen Bluetooth und Lautsprecher und spielt
+ *    auch offline.
+ * 2. Nur für Zeilen ohne Aufnahme: Web Speech API mit einer japanischen
+ *    Stimme des Geräts (nie eine deutsche oder englische Stimme).
  */
+import AUDIO from '../data/audio.json'
 
 export type SpeakResult = 'ok' | 'no-voice' | 'unsupported' | 'cancelled' | 'error' | 'stuck'
 
@@ -66,6 +61,7 @@ export function ttsText(ja: string): string {
 }
 
 let currentAudio: HTMLAudioElement | null = null
+let cancelRecording: (() => void) | null = null
 let generation = 0
 
 /** Sprachausgabe hart zurücksetzen – hilft, wenn sie nach einem Ausgangswechsel hängt. */
@@ -83,11 +79,15 @@ export function resetSpeech(): void {
 
 export function stopSpeaking(): void {
   generation++
-  resetSpeech()
+  if (speechSupported()) {
+    const synth = window.speechSynthesis
+    if (synth.speaking || synth.pending || synth.paused) resetSpeech()
+  }
   if (currentAudio) {
     currentAudio.pause()
     currentAudio = null
   }
+  cancelRecording?.()
 }
 
 let watchersInstalled = false
@@ -108,14 +108,59 @@ export function installSpeechWatchers(): void {
   window.addEventListener('pageshow', reset)
 }
 
-function playRecording(src: string, rate: number): Promise<SpeakResult> {
+const RECORDINGS = AUDIO as Record<string, string>
+
+/** Pfad der Aufnahme für eine Zeile, falls vorhanden. */
+export function recordingFor(item: Playable): string | null {
+  if (item.recording) return item.recording
+  const id = RECORDINGS[ttsText(item.ja)]
+  return id ? `${import.meta.env.BASE_URL}audio/${id}.m4a` : null
+}
+
+// Ein einziges <audio>-Element: iOS gibt es beim ersten Antippen frei, danach
+// darf es auch Folgezeilen („Ganzen Dialog anhören“) ohne neuen Tipp spielen.
+let player: HTMLAudioElement | null = null
+function getPlayer(): HTMLAudioElement {
+  if (!player) {
+    player = new Audio()
+    player.preload = 'auto'
+    ;(player as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true
+    // iOS 17+: als „Wiedergabe“ einstufen (spielt auch bei Stummschalter, folgt dem Ausgabegerät)
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+    if (session) {
+      try {
+        session.type = 'playback'
+      } catch {
+        /* ignorieren */
+      }
+    }
+  }
+  return player
+}
+
+function playRecording(src: string, slow: boolean, gen: number): Promise<SpeakResult> {
   return new Promise((resolve) => {
-    const a = new Audio(src)
-    a.playbackRate = rate
+    const a = getPlayer()
     currentAudio = a
-    a.onended = () => resolve('ok')
-    a.onerror = () => resolve('error')
-    a.play().catch(() => resolve('error'))
+    let done = false
+    const finish = (r: SpeakResult) => {
+      if (done) return
+      done = true
+      a.removeEventListener('ended', onEnded)
+      a.removeEventListener('error', onError)
+      if (cancelRecording === cancel) cancelRecording = null
+      resolve(gen !== generation ? 'cancelled' : r)
+    }
+    const onEnded = () => finish('ok')
+    const onError = () => finish('error')
+    const cancel = () => finish('cancelled')
+    cancelRecording = cancel
+    a.addEventListener('ended', onEnded)
+    a.addEventListener('error', onError)
+    a.src = src
+    a.playbackRate = slow ? 0.7 : 1
+    a.defaultPlaybackRate = a.playbackRate
+    a.play().catch((e: unknown) => finish(e instanceof DOMException && e.name === 'AbortError' ? 'cancelled' : 'error'))
   })
 }
 
@@ -159,8 +204,19 @@ function utter(text: string, voice: SpeechSynthesisVoice | null, rate: number, g
   })
 }
 
-async function speakOne(item: Playable, opts: { rate: number; voiceURI: string | null }, gen: number): Promise<SpeakResult> {
-  if (item.recording) return playRecording(item.recording, opts.rate)
+export interface SpeakOptions {
+  rate: number
+  voiceURI: string | null
+  slow?: boolean
+}
+
+async function speakOne(item: Playable, opts: SpeakOptions, gen: number): Promise<SpeakResult> {
+  const rec = recordingFor(item)
+  if (rec) {
+    const r = await playRecording(rec, !!opts.slow, gen)
+    if (r !== 'error') return r
+    // Datei fehlt/defekt → Gerätestimme versuchen
+  }
   if (!speechSupported()) return 'unsupported'
   let voice = pickVoice(opts.voiceURI)
   if (!voice) {
@@ -182,7 +238,7 @@ async function speakOne(item: Playable, opts: { rate: number; voiceURI: string |
   return second
 }
 
-export async function speak(item: Playable, opts: { rate: number; voiceURI: string | null }): Promise<SpeakResult> {
+export async function speak(item: Playable, opts: SpeakOptions): Promise<SpeakResult> {
   stopSpeaking()
   const gen = generation
   return speakOne(item, opts, gen)
@@ -191,7 +247,7 @@ export async function speak(item: Playable, opts: { rate: number; voiceURI: stri
 /** Mehrere Zeilen nacheinander, abbrechbar über stopSpeaking(). */
 export async function speakSequence(
   items: Playable[],
-  opts: { rate: number; voiceURI: string | null; gapMs?: number; onLine?: (i: number) => void },
+  opts: SpeakOptions & { gapMs?: number; onLine?: (i: number) => void },
 ): Promise<SpeakResult> {
   stopSpeaking()
   const gen = generation

@@ -112,10 +112,10 @@ export function ShowMode({ phrase, onClose }: { phrase: Line | null; onClose: ()
 }
 
 /** Volle Phrasenkarte, optional mit verdeckter Antwort (aktives Erinnern) */
-export function PhraseCard({ phrase, hidden = false, onReveal, footer }: { phrase: Phrase; hidden?: boolean; onReveal?: () => void; footer?: ReactNode; showMeta?: boolean }) {
+export function PhraseCard({ phrase, hidden = false, onReveal, footer, extras = false }: { phrase: Phrase; hidden?: boolean; onReveal?: () => void; footer?: ReactNode; extras?: boolean }) {
   const [show, setShow] = useState(false)
   return (
-    <Window title={CATEGORY_LABELS[phrase.cat]} right={phrase.listen ? <span title="Satz zum Verstehen">hören</span> : undefined} bodyClass="p-5" className="fade-in">
+    <Window title={CATEGORY_LABELS[phrase.cat]} right={phrase.listen ? <span>nur verstehen</span> : undefined} bodyClass="p-5" className="fade-in">
       {hidden ? (
         <>
           <div className="display font-bold text-[1.35rem] leading-snug">{phrase.de}</div>
@@ -132,12 +132,14 @@ export function PhraseCard({ phrase, hidden = false, onReveal, footer }: { phras
           <div className="mt-4">
             <AudioButtons line={phrase} id={phrase.id} />
           </div>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <FavoriteButton id={phrase.id} />
-            <Button variant="ghost" onClick={() => setShow(true)} aria-label="Zeigen-Modus">
-              <Icon name="show" size={16} /> Zeigen
-            </Button>
-          </div>
+          {extras && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              <FavoriteButton id={phrase.id} />
+              <Button variant="ghost" onClick={() => setShow(true)} aria-label="Zeigen-Modus">
+                <Icon name="show" size={16} /> Zeigen
+              </Button>
+            </div>
+          )}
         </>
       )}
       {footer}

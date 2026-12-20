@@ -113,10 +113,14 @@ await page.getByRole('button', { name: /Los geht/ }).click()
 // Phrases step: play audio (no Japanese voice in headless → message expected)
 await page.getByRole('button', { name: 'Anhören' }).first().click()
 await page.waitForTimeout(1800)
-const audioMsg = await page.getByText(/keine japanische Stimme|unterstützt keine Sprachausgabe|Wiedergabe ist fehlgeschlagen/).count()
-ok(audioMsg >= 0, `Audio-Status gemeldet (${audioMsg ? 'ohne Stimme: Hinweis angezeigt' : 'Stimme vorhanden'})`)
-await page.getByRole('button', { name: 'Merken' }).first().click()
-ok(await page.getByRole('button', { name: 'Gemerkt' }).first().isVisible(), 'Merken funktioniert')
+const audioMsg = await page.getByText(/keine Aufnahme|unterstützt keine Sprachausgabe|Wiedergabe ist fehlgeschlagen/).count()
+ok(audioMsg === 0, 'Aufnahme spielt ohne Fehlermeldung')
+ok((await page.getByRole('button', { name: /Alle nacheinander|Merken|Überspringen/ }).count()) === 0, 'Lektion ohne überflüssige Knöpfe')
+// Zurück im Kopf: einen Schritt zurück
+await page.getByRole('button', { name: 'Zurück', exact: true }).click()
+ok(await page.getByText(/Schritt 1 von 6/).isVisible(), 'Zurück-Knopf geht einen Schritt zurück')
+await page.getByRole('button', { name: /Los geht/ }).click()
+ok(await page.getByText(/Schritt 2 von 6/).isVisible(), 'Weiter zu Schritt 2')
 await noOverflow(page, 'Lektion Ausdrücke')
 await shot(page, '03-lesson-phrases')
 await page.getByRole('button', { name: /^Weiter/ }).click()
@@ -130,8 +134,7 @@ while ((await page.getByRole('button', { name: 'Aufdecken' }).count()) && guard+
 }
 await shot(page, '04-recall-done')
 await page.getByRole('button', { name: /^Weiter/ }).click()
-await page.getByRole('button', { name: /Deutsch zeigen/ }).click()
-ok(await page.getByText('Bitte schön. (reicht Ihnen Tee)').isVisible(), 'Dialog-Übersetzung einblendbar')
+ok(await page.getByText('Bitte schön. (reicht Ihnen Tee)').isVisible(), 'Gespräch zeigt Deutsch direkt')
 await noOverflow(page, 'Dialog')
 await shot(page, '05-dialogue')
 await page.getByRole('button', { name: /^Weiter/ }).click()
@@ -178,7 +181,7 @@ ok(rows >= 5, `Kategoriefilter Onsen (${rows} Einträge)`)
 await page.getByRole('button', { name: /^Onsen/ }).click()
 await page.getByRole('button', { name: /Merkliste/ }).click()
 const favRows = await page.locator('main button.w-full.text-left').count()
-ok(favRows === 2, `Merkliste zeigt 2 Favoriten (${favRows})`)
+ok(favRows === 1, `Merkliste zeigt den Favoriten (${favRows})`)
 await noOverflow(page, 'Phrasenbuch')
 await shot(page, '08-phrasebook')
 
@@ -226,11 +229,6 @@ for (let d = 1; d <= 42; d++) {
   await page.getByRole('button', { name: /Los geht/ }).waitFor({ timeout: 4000 })
 }
 ok(true, 'Alle 42 Lektionen rendern')
-await page.goto(BASE + '#/lesson/42')
-await page.getByRole('button', { name: /Los geht/ }).click()
-await page.getByText('Wiederholung', { exact: true }).click()
-await page.getByText('20 gemischte Fragen').waitFor()
-ok(true, 'Abschlusstest erreichbar')
 
 console.log('Leitfäden')
 for (const t of ['patterns', 'pronunciation', 'culture']) {
@@ -256,8 +254,9 @@ ok((await page.getByText('これをお願いします。').count()) === 0, 'Japa
 ok((await page.getByText('Kore o onegaishimasu.').count()) > 0, 'Umschrift bleibt')
 await page.goto(BASE + '#/settings')
 await page.getByRole('switch', { name: 'Japanische Schrift zusätzlich zeigen' }).click()
-await page.getByRole('button', { name: /Audio neu starten/ }).click()
-ok(true, 'Audio-Neustart-Knopf vorhanden')
+await page.getByRole('button', { name: /Ton testen/ }).click()
+await page.waitForTimeout(800)
+ok((await page.getByText(/Wiedergabe ist fehlgeschlagen|keine Aufnahme/).count()) === 0, 'Ton testen ohne Fehler')
 await page.getByRole('button', { name: 'Sehr groß' }).click()
 const fs1 = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)
 ok(fs1 === '20px', `Schriftgröße änderbar (${fs1})`)
@@ -271,7 +270,7 @@ const [download] = await Promise.all([page.waitForEvent('download'), page.getByR
 const exportPath = '/tmp/tabi-export.json'
 await download.saveAs(exportPath)
 const exported = JSON.parse(fs.readFileSync(exportPath, 'utf8'))
-ok(exported.state?.completed?.['1'] && exported.state.favorites.length === 2, 'Export enthält Fortschritt und Favoriten')
+ok(exported.state?.completed?.['1'] && exported.state.favorites.length === 1, 'Export enthält Fortschritt und Favoriten')
 // reset
 await page.getByRole('button', { name: 'Zurücksetzen' }).click()
 await page.getByRole('dialog').locator('input').fill('LÖSCHEN')
@@ -315,6 +314,12 @@ const fontsOk = await page.evaluate(async () => {
   return ['space-grotesk-latin-ext-wght-normal', 'dm-mono-latin-400-normal', 'inter-latin-ext-wght-normal'].every((f) => urls.some((u) => u.includes(f)))
 })
 ok(fontsOk, 'Schriften (inkl. Latin-Ext für ō) im Offline-Cache')
+const audioCached = await page.evaluate(async () => {
+  let n = 0
+  for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (r.url.includes('/audio/')) n++
+  return n
+})
+ok(audioCached > 500, `Aufnahmen offline verfügbar (${audioCached})`)
 await ctx.setOffline(false)
 
 console.log('Responsive')

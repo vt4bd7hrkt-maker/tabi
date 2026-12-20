@@ -1,27 +1,27 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { LESSON_MAP } from '../data/lessons'
 import { getPhrase } from '../data/phrases'
 import { CULTURE, PATTERNS } from '../data/guides'
 import { SCENARIO_MAP } from '../data/scenarios'
 import { useStore } from '../lib/store'
-import { useAudio, useStudyTimer } from '../lib/hooks'
+import { useStudyTimer } from '../lib/hooks'
 import { finalTest, lessonListening, lessonReview, shuffle } from '../lib/exercises'
-import { href, navigate } from '../lib/router'
+import { href, navigate, useBackHandler } from '../lib/router'
 import { isoDate } from '../lib/state'
 import { Button, Eyebrow, Icon, ProgressBar, Window } from '../components/ui'
-import { AudioMessage, PhraseCard } from '../components/phrase'
+import { PhraseCard } from '../components/phrase'
 import { MiniDialogue, Quiz, QuizSummary, RecallSession, type QuizResult } from '../components/exercise'
 import type { Category, Lesson } from '../data/types'
 
 type Step = 'intro' | 'phrases' | 'listen' | 'recall' | 'dialogue' | 'review' | 'done'
 
 const STEP_LABEL: Record<Step, string> = {
-  intro: 'Start',
-  phrases: 'Sätze',
+  intro: 'Worum es geht',
+  phrases: 'Sätze lernen',
   listen: 'Hören',
-  recall: 'Erinnern',
-  dialogue: 'Dialog',
-  review: 'Wiederholung',
+  recall: 'Selbst sagen',
+  dialogue: 'Gespräch',
+  review: 'Kurzer Test',
   done: 'Geschafft',
 }
 
@@ -50,33 +50,24 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
     window.scrollTo(0, 0)
   }
 
+  // Zurück im Kopf der App: erst einen Schritt zurück, im ersten Schritt zur Übersicht
+  const back = useCallback(() => {
+    if (idx === 0) return false
+    setIdx(idx - 1)
+    window.scrollTo(0, 0)
+    return true
+  }, [idx])
+  useBackHandler(back)
+  const shown = steps.length - 1 // „Geschafft“ zählt nicht als Schritt
+
   return (
     <div>
-      <div className="flex items-center justify-between gap-3 mb-1">
-        <a href={href('/learn')} className="text-sm inline-flex items-center gap-1 min-h-11 font-medium">
-          <Icon name="back" size={16} /> Übersicht
-        </a>
-        <span className="mono text-xs text-ink-2">
-          Tag {lesson.day} · Woche {lesson.week}
-        </span>
+      <div className="mono text-xs text-ink-2 mt-1">
+        Tag {lesson.day} · {step === 'done' ? 'fertig' : `Schritt ${idx + 1} von ${shown}: ${STEP_LABEL[step]}`}
       </div>
-      <h1 className="display font-bold text-[2rem] leading-[1.05]">{lesson.title}</h1>
-      <div className="text-ink-2 mt-1">{lesson.subtitle}</div>
-
-      <div className="mt-4 mb-5">
-        <ProgressBar value={idx / (steps.length - 1)} />
-        <div className="flex gap-1.5 mt-2.5 overflow-x-auto no-scrollbar">
-          {steps.map((s, i) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => setIdx(i)}
-              className={`shrink-0 min-h-9 px-2.5 rounded-full border-2 mono text-xs ${i === idx ? 'border-ink bg-butter font-medium' : i < idx ? 'border-ink/40 text-ink-2' : 'border-transparent text-ink-2'}`}
-            >
-              {STEP_LABEL[s]}
-            </button>
-          ))}
-        </div>
+      <h1 className="display font-bold text-[2rem] leading-[1.05] mt-1">{lesson.title}</h1>
+      <div className="mt-3 mb-6">
+        <ProgressBar value={idx / shown} label={`Schritt ${Math.min(idx + 1, shown)} von ${shown}`} />
       </div>
 
       <div className="fade-in" key={step}>
@@ -88,17 +79,6 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
         {step === 'review' && (lesson.final ? <FinalStep onNext={() => go(1)} /> : <QuizStep make={() => lessonReview(lesson.items, 5)} intro="Welcher Satz passt zur Situation?" onNext={() => go(1)} />)}
         {step === 'done' && <DoneStep lesson={lesson} />}
       </div>
-
-      {step !== 'done' && step !== 'intro' && (
-        <div className="mt-8 flex justify-between">
-          <Button variant="quiet" onClick={() => go(-1)}>
-            <Icon name="back" size={16} /> Zurück
-          </Button>
-          <Button variant="quiet" onClick={() => go(1)}>
-            Überspringen <Icon name="next" size={16} />
-          </Button>
-        </div>
-      )}
     </div>
   )
 }
@@ -169,17 +149,8 @@ function IntroStep({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
 
 function PhrasesStep({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   const phrases = lesson.items.map(getPhrase)
-  const audio = useAudio()
-  const playing = audio.playing === 'all'
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <Eyebrow>{phrases.length} Sätze</Eyebrow>
-        <Button size="sm" variant="secondary" onClick={() => (playing ? audio.stop() : audio.playAll(phrases, 'all'))}>
-          <Icon name={playing ? 'stop' : 'play'} size={14} /> {playing ? 'Stopp' : 'Alle nacheinander'}
-        </Button>
-      </div>
-      <AudioMessage message={audio.message} onClose={audio.clearMessage} />
       <div className="space-y-4">
         {phrases.map((p) => (
           <PhraseCard key={p.id} phrase={p} />
@@ -225,7 +196,6 @@ function RecallStep({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) 
 function DialogueStep({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   return (
     <div>
-      <Eyebrow className="mb-3">Dialog</Eyebrow>
       <MiniDialogue lines={lesson.dialogue} roles={lesson.roles} />
       {lesson.scenarios && lesson.scenarios.length > 0 && (
         <div className="mt-8">

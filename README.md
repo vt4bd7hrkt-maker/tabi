@@ -73,7 +73,7 @@ CHROME_PATH=/pfad/zu/chrome npm run test:e2e     # optional SHOTS=/tmp/shots fü
 
 | Offline verfügbar | Geräteabhängig / online |
 |---|---|
-| App, alle Lektionen, Phrasenbuch, Suche, Dialoge, Simulationen, Quiz, Fortschritt, Export/Import, Schriften | Sprachausgabe (Web Speech; auf iOS offline nicht garantiert; nach Bluetooth-Wechsel ggf. „Audio neu starten“ in den Einstellungen), Spracherkennung (Chrome: serverbasiert), Installation/Updates |
+| App, alle Lektionen, Phrasenbuch, Suche, Dialoge, Simulationen, Quiz, Fortschritt, Export/Import, Schriften | Spracherkennung (Chrome: serverbasiert), Spracherkennung (Chrome: serverbasiert), Installation/Updates |
 
 ## Audio
 
@@ -82,3 +82,19 @@ Die Sprachausgabe nutzt die Web Speech API und **ausschließlich japanische Stim
 ## Daten & Datenschutz
 
 Alles bleibt im Browser (IndexedDB + localStorage). Kein Tracking, keine Konten. Über *Einstellungen → Exportieren* lässt sich der Stand als JSON sichern und auf einem anderen Gerät importieren.
+
+## Aufnahmen
+
+Alle japanischen Sätze liegen als Audiodateien in `public/audio/` (erzeugt mit
+Open JTalk, offline im Service-Worker-Cache). Die App spielt sie über ein
+`<audio>`-Element ab und nutzt die Sprachausgabe des Geräts nur noch, wenn es
+für einen Satz keine Datei gibt. Nach Textänderungen neu erzeugen:
+
+```bash
+pip install pyopenjtalk pykakasi numpy   # plus ffmpeg
+npx tsx scripts/audio/lines.ts > /tmp/lines.json
+python scripts/audio/make_audio.py /tmp/lines.json
+```
+
+Liest Open JTalk einen Satz anders als die Umschrift in der App (z. B. 入れます),
+wird aus der Umschrift gesprochen.

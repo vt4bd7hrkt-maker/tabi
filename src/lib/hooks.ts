@@ -25,7 +25,7 @@ export function useVoices(): VoiceInfo {
 }
 
 export const AUDIO_MESSAGES: Record<Exclude<SpeakResult, 'ok' | 'cancelled'>, string> = {
-  'no-voice': 'Auf diesem Gerät ist keine japanische Stimme verfügbar. Lesen Sie die Umschrift – oder installieren Sie eine japanische Stimme (Hinweise in den Einstellungen).',
+  'no-voice': 'Für diesen Satz gibt es keine Aufnahme und auf dem Gerät keine japanische Stimme. Bitte die Umschrift lesen.',
   unsupported: 'Dieser Browser unterstützt keine Sprachausgabe.',
   error: 'Die Wiedergabe ist fehlgeschlagen. Auf manchen Geräten ist die Sprachausgabe offline nicht verfügbar.',
   stuck: 'Kein Ton: Die Sprachausgabe des Geräts reagiert nicht (passiert z. B. nach dem Trennen von Bluetooth). Tippen Sie noch einmal auf „Anhören“. Hilft das nicht, die App ganz schließen und neu öffnen.',
@@ -49,7 +49,7 @@ export function useAudio() {
     async (item: Playable, key: string, slow = false) => {
       setMessage(null)
       setPlaying(key)
-      handle(await speak(item, { rate: slow ? slowRate : rate, voiceURI }))
+      handle(await speak(item, { rate: slow ? slowRate : rate, voiceURI, slow }))
     },
     [rate, slowRate, voiceURI],
   )
@@ -58,7 +58,7 @@ export function useAudio() {
     async (items: Playable[], key: string, onLine?: (i: number) => void, slow = false) => {
       setMessage(null)
       setPlaying(key)
-      handle(await speakSequence(items, { rate: slow ? slowRate : rate, voiceURI, onLine }))
+      handle(await speakSequence(items, { rate: slow ? slowRate : rate, voiceURI, onLine, slow }))
       onLine?.(-1)
     },
     [rate, slowRate, voiceURI],

@@ -36,9 +36,11 @@
     "oxlint": "^1.97.0",
     "playwright-core": "^1.66.1",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "~7.0.2",
     "vite": "^8.4.3",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wanakana": "^5.3.1"
   }
 }

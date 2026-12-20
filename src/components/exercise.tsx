@@ -197,7 +197,6 @@ export function RecallSession({ ids, onDone, requeueWrong = true }: { ids: strin
         phrase={phrase}
         hidden={!revealed}
         onReveal={() => setRevealed(true)}
-        showMeta={false}
         footer={
           revealed ? (
             <div className="mt-5 pt-4 border-t-2 border-ink/15">
@@ -225,20 +224,13 @@ export function RecallSession({ ids, onDone, requeueWrong = true }: { ids: strin
 export function MiniDialogue({ lines, roles }: { lines: DialogueLine[]; roles: [string, string] }) {
   const resolved = useMemo(() => lines.map(resolveLine), [lines])
   const [active, setActive] = useState(-1)
-  const [showDe, setShowDe] = useState(false)
   const audio = useAudio()
-  const playingAll = audio.playing === 'dialogue' || audio.playing === 'dialogue-slow'
+  const playingAll = audio.playing === 'dialogue'
   return (
     <div>
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className="mb-4">
         <Button variant="primary" onClick={() => (playingAll ? audio.stop() : audio.playAll(resolved, 'dialogue', setActive))}>
-          <Icon name={playingAll ? 'stop' : 'play'} size={16} /> {playingAll ? 'Stopp' : 'Ganzen Dialog anhören'}
-        </Button>
-        <Button variant="secondary" onClick={() => audio.playAll(resolved, 'dialogue-slow', setActive, true)}>
-          <Icon name="slow" size={16} /> Langsam
-        </Button>
-        <Button variant="quiet" onClick={() => setShowDe((v) => !v)}>
-          {showDe ? 'Deutsch ausblenden' : 'Deutsch zeigen'}
+          <Icon name={playingAll ? 'stop' : 'play'} size={16} /> {playingAll ? 'Stopp' : 'Gespräch anhören'}
         </Button>
       </div>
       <AudioMessage message={audio.message} onClose={audio.clearMessage} />
@@ -255,12 +247,12 @@ export function MiniDialogue({ lines, roles }: { lines: DialogueLine[]; roles: [
               className={`max-w-[88%] min-w-0 text-left border-2 border-ink px-3 py-2 rounded-[12px] transition-colors ${active === idx ? 'bg-butter' : l.speaker === 'A' ? 'bg-moss' : 'bg-card'}`}
             >
               <Say line={l} size="md" />
-              {showDe && <div className="text-sm text-ink-2 mt-0.5">{l.de}</div>}
+              <div className="text-sm text-ink-2 mt-0.5">{l.de}</div>
             </button>
           </li>
         ))}
       </ol>
-      <div className="mono text-xs text-stone mt-3">Zeile antippen = einzeln hören</div>
+      <div className="mono text-xs text-stone mt-3">Einzelne Zeile antippen, um sie zu hören.</div>
     </div>
   )
 }

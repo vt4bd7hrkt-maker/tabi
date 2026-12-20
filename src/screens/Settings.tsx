@@ -1,12 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { useStore } from '../lib/store'
 import { isoDate } from '../lib/state'
-import { useAudio, useVoices } from '../lib/hooks'
+import { useAudio } from '../lib/hooks'
 import { getPhrase } from '../data/phrases'
-import { recognitionSupported } from '../lib/recognition'
-import { Button, Modal, Notice, PageTitle, Window } from '../components/ui'
+import { Button, Icon, Modal, Notice, PageTitle, Window } from '../components/ui'
 import { AudioMessage } from '../components/phrase'
-import { resetSpeech } from '../lib/speech'
 import { VERIFICATION_LABEL } from '../lib/labels'
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -39,7 +37,6 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
 export function SettingsScreen() {
   const { state, setSettings, update, replaceState, reset, saveError } = useStore()
   const s = state.settings
-  const voices = useVoices()
   const audio = useAudio()
   const fileRef = useRef<HTMLInputElement>(null)
   const [importMsg, setImportMsg] = useState<string | null>(null)
@@ -116,62 +113,16 @@ export function SettingsScreen() {
       </Window>
 
       <Window title="audio" className="mt-5" bodyClass="px-4 py-3">
-        {!voices.supported ? (
-          <Notice tone="terra">Dieser Browser unterstützt keine Sprachausgabe.</Notice>
-        ) : voices.loaded && voices.voices.length === 0 ? (
-          <Notice tone="terra">
-            Keine japanische Stimme gefunden. <br />
-            <strong>iPhone/iPad:</strong> Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Japanisch → eine Stimme laden. <br />
-            <strong>Android:</strong> Einstellungen → Sprachausgabe → Sprachdaten für Japanisch installieren. <br />
-            <strong>Windows/macOS:</strong> Japanische Sprache bzw. Stimme in den Systemeinstellungen hinzufügen, dann den Browser neu starten.
-          </Notice>
-        ) : null}
-        <Row label="Japanische Stimme" hint={voices.loaded ? `${voices.voices.length} japanische Stimme(n) auf diesem Gerät` : 'Stimmen werden geladen …'}>
-          <select
-            value={s.voiceURI ?? ''}
-            onChange={(e) => setSettings({ voiceURI: e.target.value || null })}
-            className="min-h-11 max-w-[16rem] border-2 border-ink bg-card px-2 rounded-[10px]"
-            disabled={!voices.voices.length}
-            aria-label="Japanische Stimme"
-          >
-            <option value="">Automatisch</option>
-            {voices.voices.map((v) => (
-              <option key={v.voiceURI} value={v.voiceURI}>
-                {v.name} {v.localService ? '' : '(online)'}
-              </option>
-            ))}
-          </select>
-        </Row>
-        <Row label={`Normale Geschwindigkeit: ${s.rate.toFixed(2)}×`}>
-          <input type="range" min={0.6} max={1.2} step={0.05} value={s.rate} onChange={(e) => setSettings({ rate: Number(e.target.value) })} className="w-48 accent-[var(--color-forest)]" aria-label="Normale Geschwindigkeit" />
-        </Row>
-        <Row label={`Langsame Geschwindigkeit: ${s.slowRate.toFixed(2)}×`}>
-          <input type="range" min={0.4} max={0.85} step={0.05} value={s.slowRate} onChange={(e) => setSettings({ slowRate: Number(e.target.value) })} className="w-48 accent-[var(--color-forest)]" aria-label="Langsame Geschwindigkeit" />
-        </Row>
         <Row label="Automatisch abspielen" hint="In Gesprächen die Sätze des Gegenübers sofort abspielen.">
           <Toggle label="Automatisch abspielen" checked={s.autoplay} onChange={(v) => setSettings({ autoplay: v })} />
         </Row>
-        <div className="py-4 flex flex-wrap gap-2 items-center">
+        <div className="py-4">
           <Button variant="primary" onClick={() => audio.play(sample, 'test')}>
-            Stimme testen: Arigatō gozaimasu
-          </Button>
-          <Button variant="secondary" onClick={() => audio.play(sample, 'test-slow', true)}>
-            Langsam
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              resetSpeech()
-              audio.play(sample, 'test')
-            }}
-          >
-            Kein Ton? Audio neu starten
+            <Icon name="play" size={16} /> Ton testen: Arigatō gozaimasu
           </Button>
         </div>
         <AudioMessage message={audio.message} onClose={audio.clearMessage} />
-        <p className="text-sm text-ink-2 leading-relaxed">
-          Die Stimme ist die synthetische Sprachausgabe Ihres Geräts. Kein Ton nach dem Trennen von Kopfhörern: „Audio neu starten“ – hilft das nicht, App ganz schließen und neu öffnen. Spracherkennung: {recognitionSupported() ? 'vorhanden (braucht oft Internet)' : 'in diesem Browser nicht verfügbar'}.
-        </p>
+        <p className="text-sm text-ink-2 leading-relaxed">Alle Sätze sind als Aufnahme in der App gespeichert und laufen auch offline. Kein Ton? Lautstärke am iPhone prüfen.</p>
       </Window>
 
       <Window title="daten" className="mt-5" bodyClass="px-4 py-1">

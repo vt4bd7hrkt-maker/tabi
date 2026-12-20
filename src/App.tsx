@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
-import { useRoute, href } from './lib/router'
+import { useRoute, href, goBack, parentOf } from './lib/router'
 import { useStore } from './lib/store'
 import { useOnline } from './lib/hooks'
 import { Icon } from './components/ui'
@@ -21,16 +21,21 @@ const TABS = [
   { path: '/progress', label: 'Stand', icon: 'chart' },
 ]
 
-function Header() {
+function Header({ back }: { back: string | null }) {
   const online = useOnline()
   return (
     <header className="safe-top sticky top-0 z-30 bg-card border-b-2 border-ink">
-      <div className="mx-auto max-w-3xl px-4 h-12 flex items-center justify-between gap-3">
-        <a href={href('/today')} className="flex items-center gap-2 min-h-11" aria-label="TABi – Startseite">
-          <Logo />
-          <span className="display font-bold text-[1.2rem] tracking-tight leading-none">TABi</span>
-          <span className="hidden sm:inline mono text-xs text-ink-2">Japanese for the Road</span>
-        </a>
+      <div className="mx-auto max-w-3xl px-4 h-14 flex items-center justify-between gap-3">
+        {back ? (
+          <button type="button" onClick={() => goBack(back)} className="press inline-flex items-center gap-1.5 min-h-11 pl-2 pr-4 -ml-1 border-2 border-ink rounded-full bg-butter font-semibold shadow-[2px_2px_0_var(--color-ink)]">
+            <Icon name="back" size={18} /> Zurück
+          </button>
+        ) : (
+          <a href={href('/today')} className="flex items-center gap-2 min-h-11" aria-label="TABi – Startseite">
+            <Logo />
+            <span className="display font-bold text-[1.2rem] tracking-tight leading-none">TABi</span>
+          </a>
+        )}
         <div className="flex items-center gap-1">
           {!online && (
             <span className="inline-flex items-center gap-1 mono text-[0.7rem] border-2 border-ink rounded-full px-2 py-0.5 bg-butter" title="Offline – Lerninhalte funktionieren weiter">
@@ -134,7 +139,7 @@ export default function App() {
 
   return (
     <>
-      <Header />
+      <Header back={parentOf(route.parts)} />
       <Page>{content}</Page>
       <BottomNav active={TABS.some((t) => t.path === activeTab) ? activeTab : ''} />
     </>

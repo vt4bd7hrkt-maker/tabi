@@ -1,8 +1,7 @@
 import { useEffect } from 'react'
 import { CULTURE, PATTERNS, PRONUNCIATION } from '../data/guides'
 import { getPhrase } from '../data/phrases'
-import { href } from '../lib/router'
-import { Icon, PageTitle, Window } from '../components/ui'
+import { PageTitle, Window } from '../components/ui'
 import { JaSmall, LineBlock } from '../components/phrase'
 
 const TITLES: Record<string, string> = {
@@ -19,9 +18,6 @@ export function GuideScreen({ topic }: { topic: string }) {
 
   return (
     <div>
-      <a href={href('/learn')} className="text-sm font-medium inline-flex items-center gap-1 min-h-11 mb-1">
-        <Icon name="back" size={16} /> Lernen
-      </a>
       <PageTitle title={TITLES[topic] ?? 'Nachschlagen'} />
       <div className="space-y-5">
         {topic === 'patterns' && <Patterns />}
