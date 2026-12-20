@@ -57,7 +57,7 @@ export function PhrasebookScreen({ initialCategory, openId }: { initialCategory?
           </Chip>
           {CATS.map((c) => (
             <Chip key={c} on={cat === c} onClick={() => setCat(cat === c ? 'all' : c)}>
-              {CATEGORY_LABELS[c]} <span className="opacity-60 tabular-nums">{counts[c]}</span>
+              {CATEGORY_LABELS[c]} <span className="opacity-80 tabular-nums">{counts[c]}</span>
             </Chip>
           ))}
         </div>

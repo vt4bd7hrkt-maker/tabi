@@ -63,7 +63,7 @@ function BottomNav({ active }: { active: string }) {
                 aria-current={on ? 'page' : undefined}
                 className={`flex flex-col items-center justify-center pt-2 pb-1 min-h-[3.4rem] ${on ? 'text-forest' : 'text-ink-2'}`}
               >
-                <span lang="ja" className={`jp text-[1.05rem] leading-none ${on ? '' : 'opacity-70'}`}>
+                <span lang="ja" className={`jp text-[1.05rem] leading-none ${on ? '' : 'text-ink-2'}`}>
                   {t.jp}
                 </span>
                 <span className={`text-[0.68rem] mt-1 tracking-wide ${on ? 'font-semibold' : ''}`}>{t.label}</span>

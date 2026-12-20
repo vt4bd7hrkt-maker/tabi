@@ -197,6 +197,8 @@ export function PhraseDetail({ phrase, onClose }: { phrase: Phrase | null; onClo
             </dd>
           </div>
         )}
+      </dl>
+      <div className="mt-4 space-y-4 text-sm leading-relaxed">
         <div className="flex flex-wrap gap-1.5 pt-2">
           <Badge>{POLITENESS_LABEL[phrase.pol]}</Badge>
           <Badge tone={ver.tone}>{ver.label}</Badge>
@@ -205,7 +207,7 @@ export function PhraseDetail({ phrase, onClose }: { phrase: Phrase | null; onClo
         <div className="text-xs text-stone">
           Quelle/Status: {phrase.source} · ID {phrase.id}
         </div>
-      </dl>
+      </div>
     </Modal>
   )
 }
